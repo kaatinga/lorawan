@@ -114,7 +114,7 @@ func TestDataPayload(t *testing.T) {
 			Convey("Then UnmarshalBinary returns DataPayload with Bytes=[]byte{1, 2, 3, 4}", func() {
 				err := p.UnmarshalBinary(false, b)
 				So(err, ShouldBeNil)
-				So(p.Bytes, ShouldNotEqual, b) // make sure we get a new copy!
+				So(&p.Bytes[0], ShouldNotPointTo, &b[0]) // make sure we get a new copy!
 				So(p.Bytes, ShouldResemble, b)
 			})
 		})
