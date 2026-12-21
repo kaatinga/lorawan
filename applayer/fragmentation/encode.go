@@ -20,13 +20,13 @@ func Encode(data []byte, fragmentSize, redundancy int) ([][]byte, error) {
 	}
 	w := len(dataRows)
 
-	for y := 0; y < redundancy; y++ {
+	for y := range redundancy {
 		s := make([]byte, fragmentSize)
 		a := matrixLine(y+1, w)
 
-		for x := 0; x < w; x++ {
+		for x := range w {
 			if a[x] == 1 {
-				for m := 0; m < fragmentSize; m++ {
+				for m := range fragmentSize {
 					s[m] ^= dataRows[x][m]
 				}
 			}

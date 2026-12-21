@@ -132,7 +132,7 @@ func TestUS902Band(t *testing.T) {
 				inactive := band.GetDisabledUplinkChannelIndices()
 				So(inactive, ShouldHaveLength, 72-8)
 				var expected []int
-				for i := 0; i < 8; i++ {
+				for i := range 8 {
 					expected = append(expected, i)
 				}
 				for i := 16; i < 72; i++ {

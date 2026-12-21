@@ -420,8 +420,10 @@ func TestPHYPayloadMACPayloadLoRaWAN11(t *testing.T) {
 					switch phy.MHDR.MType {
 					case UnconfirmedDataUp, ConfirmedDataUp:
 						mic, err = phy.calculateUplinkDataMIC(LoRaWAN1_1, 1, 2, 3, test.FNwkSIntKey, test.SNwkSIntKey)
+						So(err, ShouldBeNil)
 					case UnconfirmedDataDown, ConfirmedDataDown:
 						mic, err = phy.calculateDownlinkDataMIC(LoRaWAN1_1, 1, test.SNwkSIntKey)
+						So(err, ShouldBeNil)
 					default:
 						t.Fatalf("unexpected MType %s", phy.MHDR.MType)
 					}
@@ -748,7 +750,7 @@ func ExamplePHYPayload_lorawan10Encode() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 	fmt.Println(string(phyJSON))
 
 	// Output:
@@ -798,7 +800,7 @@ func ExamplePHYPayload_lorawan10Decode() {
 	}
 
 	fmt.Println(string(phyJSON))
-	fmt.Println(pl.Bytes)
+	fmt.Println(string(pl.Bytes))
 
 	// Output:
 	// {"mhdr":{"mType":"ConfirmedDataUp","major":"LoRaWANR1"},"macPayload":{"fhdr":{"devAddr":"01020304","fCtrl":{"adr":false,"adrAckReq":false,"ack":false,"fPending":false,"classB":false},"fCnt":0,"fOpts":[{"cid":"DevStatusReq","payload":{"battery":115,"margin":7}}]},"fPort":10,"frmPayload":[{"bytes":"4mTU9w=="}]},"mic":"e117d2c0"}
@@ -864,7 +866,7 @@ func ExamplePHYPayload_lorawan11EncryptedFoptsEncode() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 	fmt.Println(string(phyJSON))
 
 	// Output:
@@ -936,7 +938,7 @@ func ExamplePHYPayload_proprietaryEncode() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 	fmt.Println(string(phyJSON))
 
 	// Output:
@@ -963,7 +965,7 @@ func ExamplePHYPayload_proprietaryDecode() {
 	}
 
 	fmt.Println(phy.MIC)
-	fmt.Println(pl.Bytes)
+	fmt.Println(string(pl.Bytes))
 	fmt.Println(string(phyJSON))
 
 	// Output:
@@ -1002,7 +1004,7 @@ func ExamplePHYPayload_joinRequest() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 
 	// Output:
 	// AAEBAQEBAQEBAgICAgICAgIDAwm5ezI=
@@ -1047,7 +1049,7 @@ func ExamplePHYPayload_joinAcceptSend() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 
 	// Output:
 	// ICPPM1SJquMYPAvguqje5fM=
@@ -1093,7 +1095,7 @@ func ExamplePHYPayload_lorawan11JoinAcceptSend() {
 	}
 
 	fmt.Println(string(str))
-	fmt.Println(bytes)
+	fmt.Println(string(bytes))
 
 	// Output:
 	// IHq+6gawKSDxHALQNI/PGBU=

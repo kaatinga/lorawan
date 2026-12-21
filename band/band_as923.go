@@ -64,11 +64,7 @@ func (b *as923Band) GetRX1DataRateIndex(uplinkDR, rx1DROffset int) (int, error) 
 	}
 
 	effectiveRX1DROffset := []int{0, 1, 2, 3, 4, 5, -1, -2}[rx1DROffset]
-	dr := uplinkDR - effectiveRX1DROffset
-
-	if dr < minDR {
-		dr = minDR
-	}
+	dr := max(uplinkDR-effectiveRX1DROffset, minDR)
 
 	if dr > 5 {
 		dr = 5
@@ -83,49 +79,47 @@ func (b *as923Band) ImplementsTXParamSetup(protocolVersion string) bool {
 
 func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset int, nameSuffix string) (Band, error) {
 	b := as923Band{
-		nameSuffix:      nameSuffix,
-		frequencyOffset: frequencyOffset,
-		dwellTime:       dt,
-		band: band{
-			supportsExtraChannels: true,
-			cFListMinDR:           0,
-			cFListMaxDR:           5,
-			dataRates: map[int]DataRate{
-				0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true, downlink: true},
-				1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true, downlink: true},
-				2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true, downlink: true},
-				3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true, downlink: true},
-				4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true, downlink: true},
-				5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true, downlink: true},
-				6: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 250, uplink: true, downlink: true},
-				7: {Modulation: FSKModulation, BitRate: 50000, uplink: true, downlink: true},
-			},
-			rx1DataRateTable: map[int][]int{}, // implemented as function
-			txPowerOffsets: []int{
-				0,   // 0
-				-2,  // 1
-				-4,  // 2
-				-6,  // 3
-				-8,  // 4
-				-10, // 5
-				-12, // 6
-				-14, // 7
-			},
-			uplinkChannels: []Channel{
-				{Frequency: uint32(923200000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
-				{Frequency: uint32(923400000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
-			},
-			downlinkChannels: []Channel{
-				{Frequency: uint32(923200000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
-				{Frequency: uint32(923400000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
-			},
+		nameSuffix:            nameSuffix,
+		frequencyOffset:       frequencyOffset,
+		dwellTime:             dt,
+		supportsExtraChannels: true,
+		cFListMinDR:           0,
+		cFListMaxDR:           5,
+		dataRates: map[int]DataRate{
+			0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true, downlink: true},
+			1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true, downlink: true},
+			2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true, downlink: true},
+			3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true, downlink: true},
+			4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true, downlink: true},
+			5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true, downlink: true},
+			6: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 250, uplink: true, downlink: true},
+			7: {Modulation: FSKModulation, BitRate: 50000, uplink: true, downlink: true},
+		},
+		rx1DataRateTable: map[int][]int{}, // implemented as function
+		txPowerOffsets: []int{
+			0,   // 0
+			-2,  // 1
+			-4,  // 2
+			-6,  // 3
+			-8,  // 4
+			-10, // 5
+			-12, // 6
+			-14, // 7
+		},
+		uplinkChannels: []Channel{
+			{Frequency: uint32(923200000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
+			{Frequency: uint32(923400000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
+		},
+		downlinkChannels: []Channel{
+			{Frequency: uint32(923200000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
+			{Frequency: uint32(923400000 + frequencyOffset), MinDR: 0, MaxDR: 5, enabled: true},
 		},
 	}
 
 	if dt == lorawan.DwellTime400ms {
 		if repeaterCompatible {
 			// repeater compatible + dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
 						0: {M: 0, N: 0},
@@ -177,7 +171,7 @@ func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset
 			}
 		} else {
 			// not repeater compatible + dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
 						0: {M: 0, N: 0},
@@ -231,7 +225,7 @@ func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset
 	} else {
 		if repeaterCompatible {
 			// repeater compatible + no dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
 						0: {M: 59, N: 51},
@@ -293,7 +287,7 @@ func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset
 			}
 		} else {
 			// not repeater compatible + no dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
 						0: {M: 59, N: 51},

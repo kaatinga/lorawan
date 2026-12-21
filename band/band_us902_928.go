@@ -118,7 +118,7 @@ func (b *us902Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 
 	for _, pl := range pls {
 		if pl.Redundancy.ChMaskCntl == 6 || pl.Redundancy.ChMaskCntl == 7 {
-			for i := 0; i < 64; i++ {
+			for i := range 64 {
 				if pl.Redundancy.ChMaskCntl == 6 {
 					chMask[i] = true
 				} else {
@@ -161,59 +161,57 @@ func (b *us902Band) ImplementsTXParamSetup(protocolVersion string) bool {
 
 func newUS902Band(repeaterCompatible bool) (Band, error) {
 	b := us902Band{
-		band: band{
-			dataRates: map[int]DataRate{
-				0: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true},
-				1: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true},
-				2: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true},
-				3: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true},
-				4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, uplink: true},
-				5: {Modulation: LRFHSSModulation, CodingRate: "1/3", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
-				6: {Modulation: LRFHSSModulation, CodingRate: "4/6", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
-				// 7
-				8:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 500, downlink: true},
-				9:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 500, downlink: true},
-				10: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 500, downlink: true},
-				11: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 500, downlink: true},
-				12: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, downlink: true},
-				13: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, downlink: true},
-			},
-			rx1DataRateTable: map[int][]int{
-				0: {10, 9, 8, 8},
-				1: {11, 10, 9, 8},
-				2: {12, 11, 10, 9},
-				3: {13, 12, 11, 10},
-				4: {13, 13, 12, 11},
-				5: {10, 9, 8, 8},
-				6: {11, 10, 9, 8},
-				// 7
-				8:  {8, 8, 8, 8},
-				9:  {9, 8, 8, 8},
-				10: {10, 9, 8, 8},
-				11: {11, 10, 9, 8},
-				12: {12, 11, 10, 9},
-				13: {13, 12, 11, 10},
-			},
-			txPowerOffsets: []int{
-				0,
-				-2,
-				-4,
-				-6,
-				-8,
-				-10,
-				-12,
-				-14,
-				-16,
-				-18,
-				-20,
-			},
-			uplinkChannels:   make([]Channel, 72),
-			downlinkChannels: make([]Channel, 8),
+		dataRates: map[int]DataRate{
+			0: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true},
+			1: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true},
+			2: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true},
+			3: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true},
+			4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, uplink: true},
+			5: {Modulation: LRFHSSModulation, CodingRate: "1/3", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
+			6: {Modulation: LRFHSSModulation, CodingRate: "4/6", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
+			// 7
+			8:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 500, downlink: true},
+			9:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 500, downlink: true},
+			10: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 500, downlink: true},
+			11: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 500, downlink: true},
+			12: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, downlink: true},
+			13: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, downlink: true},
 		},
+		rx1DataRateTable: map[int][]int{
+			0: {10, 9, 8, 8},
+			1: {11, 10, 9, 8},
+			2: {12, 11, 10, 9},
+			3: {13, 12, 11, 10},
+			4: {13, 13, 12, 11},
+			5: {10, 9, 8, 8},
+			6: {11, 10, 9, 8},
+			// 7
+			8:  {8, 8, 8, 8},
+			9:  {9, 8, 8, 8},
+			10: {10, 9, 8, 8},
+			11: {11, 10, 9, 8},
+			12: {12, 11, 10, 9},
+			13: {13, 12, 11, 10},
+		},
+		txPowerOffsets: []int{
+			0,
+			-2,
+			-4,
+			-6,
+			-8,
+			-10,
+			-12,
+			-14,
+			-16,
+			-18,
+			-20,
+		},
+		uplinkChannels:   make([]Channel, 72),
+		downlinkChannels: make([]Channel, 8),
 	}
 
 	if repeaterCompatible {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			LoRaWAN_1_0_0: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.0
 					0: {M: 19, N: 11},
@@ -342,7 +340,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 			},
 		}
 	} else {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			LoRaWAN_1_0_0: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.0
 					0: {M: 19, N: 11},
@@ -473,7 +471,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 	}
 
 	// initialize uplink channel 0 - 63
-	for i := uint32(0); i < 64; i++ {
+	for i := range uint32(64) {
 		b.uplinkChannels[i] = Channel{
 			Frequency: 902300000 + (i * 200000),
 			MinDR:     0,
@@ -483,7 +481,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 	}
 
 	// initialize uplink channel 64 - 71
-	for i := uint32(0); i < 8; i++ {
+	for i := range uint32(8) {
 		b.uplinkChannels[i+64] = Channel{
 			Frequency: 903000000 + (i * 1600000),
 			MinDR:     4,
@@ -493,7 +491,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 	}
 
 	// initialize downlink channel 0 - 7
-	for i := uint32(0); i < 8; i++ {
+	for i := range uint32(8) {
 		b.downlinkChannels[i] = Channel{
 			Frequency: 923300000 + (i * 600000),
 			MinDR:     8,

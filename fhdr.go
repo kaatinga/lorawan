@@ -74,11 +74,7 @@ func (a DevAddr) IsNetID(netID NetID) bool {
 	tempDevAddr := a
 	tempDevAddr.SetAddrPrefix(netID)
 
-	if a == tempDevAddr {
-		return true
-	}
-
-	return false
+	return a == tempDevAddr
 }
 
 func (a *DevAddr) setAddrPrefix(prefixLength, nwkIDBits int, netID NetID) {
@@ -176,7 +172,7 @@ func (a DevAddr) String() string {
 }
 
 // Scan implements sql.Scanner.
-func (a *DevAddr) Scan(src interface{}) error {
+func (a *DevAddr) Scan(src any) error {
 	b, ok := src.([]byte)
 	if !ok {
 		return errors.New("lorawan: []byte type expected")

@@ -281,7 +281,7 @@ func TestFHDR(t *testing.T) {
 		})
 
 		Convey("Given FOpts contains 5 times MACCommand{(CID=LinkCheckAns, Payload=LinkCheckAnsPayload(Margin=7, GwCnt=9))}", func() {
-			for i := 0; i < 5; i++ {
+			for range 5 {
 				h.FOpts = append(h.FOpts, &MACCommand{CID: LinkCheckAns, Payload: &LinkCheckAnsPayload{Margin: 7, GwCnt: 9}})
 			}
 			Convey("Then MarshalBinary does not return an error", func() {
@@ -291,7 +291,7 @@ func TestFHDR(t *testing.T) {
 		})
 
 		Convey("Given FOpts contains 6 times MACCommand{(CID=LinkCheckAns, Payload=LinkCheckAnsPayload(Margin=7, GwCnt=9))}", func() {
-			for i := 0; i < 6; i++ {
+			for range 6 {
 				h.FOpts = append(h.FOpts, &MACCommand{CID: LinkCheckAns, Payload: &LinkCheckAnsPayload{Margin: 7, GwCnt: 9}})
 			}
 			Convey("Then MarshalBinary does return an error", func() {

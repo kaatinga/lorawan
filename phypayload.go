@@ -88,7 +88,7 @@ func (k *AES128Key) UnmarshalText(text []byte) error {
 }
 
 // Scan implements sql.Scanner.
-func (k *AES128Key) Scan(src interface{}) error {
+func (k *AES128Key) Scan(src any) error {
 	b, ok := src.([]byte)
 	if !ok {
 		return errors.New("lorawan: []byte type expected")
@@ -351,7 +351,7 @@ func (p *PHYPayload) DecryptJoinAcceptPayload(key AES128Key) error {
 	}
 
 	p.MACPayload = &JoinAcceptPayload{}
-	copy(p.MIC[:], pt[len(pt)-4:len(pt)]) // set the decrypted MIC
+	copy(p.MIC[:], pt[len(pt)-4:]) // set the decrypted MIC
 	return p.MACPayload.UnmarshalBinary(p.isUplink(), pt[0:len(pt)-4])
 }
 
@@ -544,7 +544,7 @@ func (p *PHYPayload) UnmarshalBinary(data []byte) error {
 	}
 
 	// MIC
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		p.MIC[i] = data[len(data)-4+i]
 	}
 	return nil
@@ -888,7 +888,7 @@ func EncryptFRMPayload(key AES128Key, uplink bool, devAddr DevAddr, fCnt uint32,
 		a[15] = byte(i + 1)
 		block.Encrypt(s, a)
 
-		for j := 0; j < len(s); j++ {
+		for j := range s {
 			data[i*16+j] = data[i*16+j] ^ s[j]
 		}
 	}

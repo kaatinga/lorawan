@@ -141,7 +141,7 @@ func TestEU863Band(t *testing.T) {
 			}
 
 			for _, c := range chans {
-				band.AddChannel(c, 0, 5)
+				So(band.AddChannel(c, 0, 5), ShouldBeNil)
 			}
 
 			Convey("Then these are returned as custom channels", func() {

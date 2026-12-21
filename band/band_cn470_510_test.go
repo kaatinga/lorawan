@@ -100,7 +100,7 @@ func TestCN470Band(t *testing.T) {
 			allChannels := band.GetUplinkChannelIndices()
 			var filteredChannels []int
 
-			for i := 0; i < 96; i++ {
+			for i := range 96 {
 				if i == 6 || i == 38 || i == 45 {
 					continue
 				}

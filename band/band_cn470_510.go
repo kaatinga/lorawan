@@ -72,42 +72,40 @@ func (b *cn470Band) ImplementsTXParamSetup(protocolVersion string) bool {
 
 func newCN470Band(repeaterCompatible bool) (Band, error) {
 	b := cn470Band{
-		band: band{
-			dataRates: map[int]DataRate{
-				0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true, downlink: true},
-				1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true, downlink: true},
-				2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true, downlink: true},
-				3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true, downlink: true},
-				4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true, downlink: true},
-				5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true, downlink: true},
-				6: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, uplink: true, downlink: true},
-				7: {Modulation: FSKModulation, BitRate: 50000, uplink: true, downlink: true},
-			},
-			rx1DataRateTable: map[int][]int{
-				0: {0, 0, 0, 0, 0, 0},
-				1: {1, 0, 0, 0, 0, 0},
-				2: {2, 1, 0, 0, 0, 0},
-				3: {3, 2, 1, 0, 0, 0},
-				4: {4, 3, 2, 1, 0, 0},
-				5: {5, 4, 3, 2, 1, 0},
-			},
-			txPowerOffsets: []int{
-				0,   // 0
-				-2,  // 1
-				-4,  // 2
-				-6,  // 3
-				-8,  // 4
-				-10, // 5
-				-12, // 6
-				-14, // 7
-			},
-			uplinkChannels:   make([]Channel, 96),
-			downlinkChannels: make([]Channel, 48),
+		dataRates: map[int]DataRate{
+			0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true, downlink: true},
+			1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true, downlink: true},
+			2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true, downlink: true},
+			3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true, downlink: true},
+			4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true, downlink: true},
+			5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true, downlink: true},
+			6: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, uplink: true, downlink: true},
+			7: {Modulation: FSKModulation, BitRate: 50000, uplink: true, downlink: true},
 		},
+		rx1DataRateTable: map[int][]int{
+			0: {0, 0, 0, 0, 0, 0},
+			1: {1, 0, 0, 0, 0, 0},
+			2: {2, 1, 0, 0, 0, 0},
+			3: {3, 2, 1, 0, 0, 0},
+			4: {4, 3, 2, 1, 0, 0},
+			5: {5, 4, 3, 2, 1, 0},
+		},
+		txPowerOffsets: []int{
+			0,   // 0
+			-2,  // 1
+			-4,  // 2
+			-6,  // 3
+			-8,  // 4
+			-10, // 5
+			-12, // 6
+			-14, // 7
+		},
+		uplinkChannels:   make([]Channel, 96),
+		downlinkChannels: make([]Channel, 48),
 	}
 
 	if repeaterCompatible {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
 					0: {M: 59, N: 51},
@@ -180,7 +178,7 @@ func newCN470Band(repeaterCompatible bool) (Band, error) {
 			},
 		}
 	} else {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
 					0: {M: 59, N: 51},
@@ -245,7 +243,7 @@ func newCN470Band(repeaterCompatible bool) (Band, error) {
 	}
 
 	// initialize uplink channels
-	for i := uint32(0); i < 96; i++ {
+	for i := range uint32(96) {
 		b.uplinkChannels[i] = Channel{
 			Frequency: 470300000 + (i * 200000),
 			MinDR:     0,
@@ -255,7 +253,7 @@ func newCN470Band(repeaterCompatible bool) (Band, error) {
 	}
 
 	// initialize downlink channels
-	for i := uint32(0); i < 48; i++ {
+	for i := range uint32(48) {
 		b.downlinkChannels[i] = Channel{
 			Frequency: 500300000 + (i * 200000),
 			MinDR:     0,

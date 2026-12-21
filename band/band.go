@@ -5,6 +5,7 @@ package band
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -264,12 +265,12 @@ func (b *band) GetDataRateIndex(uplink bool, dataRate DataRate) (int, error) {
 		// some bands implement different data-rates with the same parameters
 		// for uplink and downlink
 		if uplink {
-			if d.uplink == true && d.Modulation == dataRate.Modulation && d.Bandwidth == dataRate.Bandwidth && d.BitRate == dataRate.BitRate && d.SpreadFactor == dataRate.SpreadFactor && d.OccupiedChannelWidth == dataRate.OccupiedChannelWidth && d.CodingRate == dataRate.CodingRate {
+			if d.uplink && d.Modulation == dataRate.Modulation && d.Bandwidth == dataRate.Bandwidth && d.BitRate == dataRate.BitRate && d.SpreadFactor == dataRate.SpreadFactor && d.OccupiedChannelWidth == dataRate.OccupiedChannelWidth && d.CodingRate == dataRate.CodingRate {
 				return i, nil
 			}
 		}
 		if !uplink {
-			if d.downlink == true && d.Modulation == dataRate.Modulation && d.Bandwidth == dataRate.Bandwidth && d.BitRate == dataRate.BitRate && d.SpreadFactor == dataRate.SpreadFactor && d.OccupiedChannelWidth == dataRate.OccupiedChannelWidth && d.CodingRate == dataRate.CodingRate {
+			if d.downlink && d.Modulation == dataRate.Modulation && d.Bandwidth == dataRate.Bandwidth && d.BitRate == dataRate.BitRate && d.SpreadFactor == dataRate.SpreadFactor && d.OccupiedChannelWidth == dataRate.OccupiedChannelWidth && d.CodingRate == dataRate.CodingRate {
 				return i, nil
 			}
 		}
@@ -626,26 +627,14 @@ func intSliceDiff(x, y []int) []int {
 	var out []int
 
 	for _, cX := range x {
-		found := false
-		for _, cY := range y {
-			if cX == cY {
-				found = true
-				break
-			}
-		}
+		found := slices.Contains(y, cX)
 		if !found {
 			out = append(out, cX)
 		}
 	}
 
 	for _, cY := range y {
-		found := false
-		for _, cX := range x {
-			if cY == cX {
-				found = true
-				break
-			}
-		}
+		found := slices.Contains(x, cY)
 		if !found {
 			out = append(out, cY)
 		}
@@ -655,12 +644,7 @@ func intSliceDiff(x, y []int) []int {
 }
 
 func channelIsActive(channels []int, i int) bool {
-	for _, c := range channels {
-		if i == c {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(channels, i)
 }
 
 // GetConfig returns the band configuration for the given band.

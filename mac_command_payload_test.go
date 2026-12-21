@@ -18,7 +18,7 @@ type MACCommandPayloadTestSuite struct {
 	suite.Suite
 }
 
-func (ts MACCommandPayloadTestSuite) run(newPLFunc func() MACCommandPayload, tests []macCommandPayloadTest) {
+func (ts *MACCommandPayloadTestSuite) run(newPLFunc func() MACCommandPayload, tests []macCommandPayloadTest) {
 	assert := require.New(ts.T())
 
 	for _, tst := range tests {
@@ -47,7 +47,7 @@ func (ts MACCommandPayloadTestSuite) run(newPLFunc func() MACCommandPayload, tes
 	}
 }
 
-func (ts MACCommandPayloadTestSuite) TestDeviceModeIndClass() {
+func (ts *MACCommandPayloadTestSuite) TestDeviceModeIndClass() {
 	tests := []macCommandPayloadTest{
 		{
 			Bytes: []byte{},
@@ -74,7 +74,7 @@ func (ts MACCommandPayloadTestSuite) TestDeviceModeIndClass() {
 	ts.run(func() MACCommandPayload { return &DeviceModeIndPayload{} }, tests)
 }
 
-func (ts MACCommandPayloadTestSuite) TestDeviceModeConfClass() {
+func (ts *MACCommandPayloadTestSuite) TestDeviceModeConfClass() {
 	tests := []macCommandPayloadTest{
 		{
 			Bytes: []byte{},
@@ -101,7 +101,7 @@ func (ts MACCommandPayloadTestSuite) TestDeviceModeConfClass() {
 	ts.run(func() MACCommandPayload { return &DeviceModeConfPayload{} }, tests)
 }
 
-func (ts MACCommandPayloadTestSuite) TestTXParamSetupReqPayload() {
+func (ts *MACCommandPayloadTestSuite) TestTXParamSetupReqPayload() {
 	tests := []macCommandPayloadTest{
 		{
 			Bytes: []byte{},

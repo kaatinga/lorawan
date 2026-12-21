@@ -106,7 +106,7 @@ func (n NetID) Value() (driver.Value, error) {
 }
 
 // Scan implements sql.Scanner.
-func (n *NetID) Scan(src interface{}) error {
+func (n *NetID) Scan(src any) error {
 	b, ok := src.([]byte)
 	if !ok {
 		return errors.New("lorawan: []byte type expected")

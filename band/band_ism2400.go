@@ -52,55 +52,53 @@ func (b *ism2400Band) ImplementsTXParamSetup(protocolVersion string) bool {
 
 func newISM2400Band(repeaterCompatible bool) (Band, error) {
 	b := ism2400Band{
-		band: band{
-			supportsExtraChannels: true,
-			cFListMinDR:           0,
-			cFListMaxDR:           7,
-			dataRates: map[int]DataRate{
-				0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 812, uplink: true, downlink: true},
-				1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 812, uplink: true, downlink: true},
-				2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 812, uplink: true, downlink: true},
-				3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 812, uplink: true, downlink: true},
-				4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 812, uplink: true, downlink: true},
-				5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 812, uplink: true, downlink: true},
-				6: {Modulation: LoRaModulation, SpreadFactor: 6, Bandwidth: 812, uplink: true, downlink: true},
-				7: {Modulation: LoRaModulation, SpreadFactor: 5, Bandwidth: 812, uplink: true, downlink: true},
-			},
-			rx1DataRateTable: map[int][]int{
-				0: {0, 0, 0, 0, 0, 0},
-				1: {1, 0, 0, 0, 0, 0},
-				2: {2, 1, 0, 0, 0, 0},
-				3: {3, 2, 1, 0, 0, 0},
-				4: {4, 3, 2, 1, 0, 0},
-				5: {5, 4, 2, 2, 1, 0},
-				6: {6, 5, 4, 3, 2, 1},
-				7: {7, 6, 5, 4, 3, 2},
-			},
-			txPowerOffsets: []int{
-				0,
-				-2,
-				-4,
-				-6,
-				-8,
-				-10,
-				-12,
-				-14,
-			},
-			uplinkChannels: []Channel{
-				{Frequency: 2403000000, MinDR: 0, MaxDR: 7, enabled: true},
-				{Frequency: 2425000000, MinDR: 0, MaxDR: 7, enabled: true},
-				{Frequency: 2479000000, MinDR: 0, MaxDR: 7, enabled: true},
-			},
-			downlinkChannels: []Channel{
-				{Frequency: 2403000000, MinDR: 0, MaxDR: 7, enabled: true},
-				{Frequency: 2425000000, MinDR: 0, MaxDR: 7, enabled: true},
-				{Frequency: 2479000000, MinDR: 0, MaxDR: 7, enabled: true},
-			},
+		supportsExtraChannels: true,
+		cFListMinDR:           0,
+		cFListMaxDR:           7,
+		dataRates: map[int]DataRate{
+			0: {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 812, uplink: true, downlink: true},
+			1: {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 812, uplink: true, downlink: true},
+			2: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 812, uplink: true, downlink: true},
+			3: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 812, uplink: true, downlink: true},
+			4: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 812, uplink: true, downlink: true},
+			5: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 812, uplink: true, downlink: true},
+			6: {Modulation: LoRaModulation, SpreadFactor: 6, Bandwidth: 812, uplink: true, downlink: true},
+			7: {Modulation: LoRaModulation, SpreadFactor: 5, Bandwidth: 812, uplink: true, downlink: true},
+		},
+		rx1DataRateTable: map[int][]int{
+			0: {0, 0, 0, 0, 0, 0},
+			1: {1, 0, 0, 0, 0, 0},
+			2: {2, 1, 0, 0, 0, 0},
+			3: {3, 2, 1, 0, 0, 0},
+			4: {4, 3, 2, 1, 0, 0},
+			5: {5, 4, 2, 2, 1, 0},
+			6: {6, 5, 4, 3, 2, 1},
+			7: {7, 6, 5, 4, 3, 2},
+		},
+		txPowerOffsets: []int{
+			0,
+			-2,
+			-4,
+			-6,
+			-8,
+			-10,
+			-12,
+			-14,
+		},
+		uplinkChannels: []Channel{
+			{Frequency: 2403000000, MinDR: 0, MaxDR: 7, enabled: true},
+			{Frequency: 2425000000, MinDR: 0, MaxDR: 7, enabled: true},
+			{Frequency: 2479000000, MinDR: 0, MaxDR: 7, enabled: true},
+		},
+		downlinkChannels: []Channel{
+			{Frequency: 2403000000, MinDR: 0, MaxDR: 7, enabled: true},
+			{Frequency: 2425000000, MinDR: 0, MaxDR: 7, enabled: true},
+			{Frequency: 2479000000, MinDR: 0, MaxDR: 7, enabled: true},
 		},
 	}
 
 	if repeaterCompatible {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			latest: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{
 					0: {M: 59, N: 51},
@@ -115,7 +113,7 @@ func newISM2400Band(repeaterCompatible bool) (Band, error) {
 			},
 		}
 	} else {
-		b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 			latest: map[string]map[int]MaxPayloadSize{
 				latest: map[int]MaxPayloadSize{
 					0: {M: 59, N: 51},

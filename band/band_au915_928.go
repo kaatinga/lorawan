@@ -119,7 +119,7 @@ func (b *au915Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 
 	for _, pl := range pls {
 		if pl.Redundancy.ChMaskCntl == 6 || pl.Redundancy.ChMaskCntl == 7 {
-			for i := 0; i < 64; i++ {
+			for i := range 64 {
 				if pl.Redundancy.ChMaskCntl == 6 {
 					chMask[i] = true
 				} else {
@@ -170,59 +170,57 @@ func (b *au915Band) ImplementsTXParamSetup(protocolVersion string) bool {
 func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 	b := au915Band{
 		dwellTime: dt,
-		band: band{
-			dataRates: map[int]DataRate{
-				0:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true},
-				1:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true},
-				2:  {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true},
-				3:  {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true},
-				4:  {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true},
-				5:  {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true},
-				6:  {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, uplink: true},
-				7:  {Modulation: LRFHSSModulation, CodingRate: "1/3", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
-				8:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 500, downlink: true},
-				9:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 500, downlink: true},
-				10: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 500, downlink: true},
-				11: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 500, downlink: true},
-				12: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, downlink: true},
-				13: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, downlink: true},
-			},
-			rx1DataRateTable: map[int][]int{
-				0: {8, 8, 8, 8, 8, 8},
-				1: {9, 8, 8, 8, 8, 8},
-				2: {10, 9, 8, 8, 8, 8},
-				3: {11, 10, 9, 8, 8, 8},
-				4: {12, 11, 10, 9, 8, 8},
-				5: {13, 12, 11, 10, 9, 8},
-				6: {13, 13, 12, 11, 10, 9},
-				7: {9, 8, 8, 8, 8, 8},
-			},
-			txPowerOffsets: []int{
-				0,   // 0
-				-2,  // 1
-				-4,  // 2
-				-6,  // 3
-				-8,  // 4
-				-10, // 5
-				-12, // 6
-				-14, // 7
-				-16, // 8
-				-18, // 9
-				-20, // 10
-				-22, // 11
-				-24, // 12
-				-26, // 13
-				-28, // 14
-			},
-			uplinkChannels:   make([]Channel, 72),
-			downlinkChannels: make([]Channel, 8),
+		dataRates: map[int]DataRate{
+			0:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 125, uplink: true},
+			1:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 125, uplink: true},
+			2:  {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 125, uplink: true},
+			3:  {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 125, uplink: true},
+			4:  {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 125, uplink: true},
+			5:  {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 125, uplink: true},
+			6:  {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, uplink: true},
+			7:  {Modulation: LRFHSSModulation, CodingRate: "1/3", OccupiedChannelWidth: 1523000, uplink: true, downlink: false},
+			8:  {Modulation: LoRaModulation, SpreadFactor: 12, Bandwidth: 500, downlink: true},
+			9:  {Modulation: LoRaModulation, SpreadFactor: 11, Bandwidth: 500, downlink: true},
+			10: {Modulation: LoRaModulation, SpreadFactor: 10, Bandwidth: 500, downlink: true},
+			11: {Modulation: LoRaModulation, SpreadFactor: 9, Bandwidth: 500, downlink: true},
+			12: {Modulation: LoRaModulation, SpreadFactor: 8, Bandwidth: 500, downlink: true},
+			13: {Modulation: LoRaModulation, SpreadFactor: 7, Bandwidth: 500, downlink: true},
 		},
+		rx1DataRateTable: map[int][]int{
+			0: {8, 8, 8, 8, 8, 8},
+			1: {9, 8, 8, 8, 8, 8},
+			2: {10, 9, 8, 8, 8, 8},
+			3: {11, 10, 9, 8, 8, 8},
+			4: {12, 11, 10, 9, 8, 8},
+			5: {13, 12, 11, 10, 9, 8},
+			6: {13, 13, 12, 11, 10, 9},
+			7: {9, 8, 8, 8, 8, 8},
+		},
+		txPowerOffsets: []int{
+			0,   // 0
+			-2,  // 1
+			-4,  // 2
+			-6,  // 3
+			-8,  // 4
+			-10, // 5
+			-12, // 6
+			-14, // 7
+			-16, // 8
+			-18, // 9
+			-20, // 10
+			-22, // 11
+			-24, // 12
+			-26, // 13
+			-28, // 14
+		},
+		uplinkChannels:   make([]Channel, 72),
+		downlinkChannels: make([]Channel, 8),
 	}
 
 	if repeaterCompatible {
 		if dt == lorawan.DwellTime400ms {
 			// repeater compatibility + dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				// LoRaWAN < 1.0.3 + < LoRaWAN 1.1.0B does not have dwell-time
 				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // A
@@ -313,7 +311,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 			}
 		} else {
 			// repeater compatible + no dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
 						0: {M: 19, N: 11},
@@ -453,7 +451,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 	} else {
 		// no repeater compatibility + dwell time
 		if dt == lorawan.DwellTime400ms {
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				// LoRaWAN < 1.0.3 + < LoRaWAN 1.1.0B does not have dwell-time
 				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
@@ -544,7 +542,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 			}
 		} else {
 			// no repeater compatibility + no dwell time
-			b.band.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
+			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
 					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
 						0: {M: 19, N: 11},
@@ -684,7 +682,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 	}
 
 	// initialize uplink channel 0 - 63
-	for i := uint32(0); i < 64; i++ {
+	for i := range uint32(64) {
 		b.uplinkChannels[i] = Channel{
 			Frequency: 915200000 + (i * 200000),
 			enabled:   true,
@@ -694,7 +692,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 	}
 
 	// initialize uplink channel 64 - 71
-	for i := uint32(0); i < 8; i++ {
+	for i := range uint32(8) {
 		b.uplinkChannels[i+64] = Channel{
 			Frequency: 915900000 + (i * 1600000),
 			MinDR:     6,
@@ -704,7 +702,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 	}
 
 	// initialize downlink channel 0 - 7
-	for i := uint32(0); i < 8; i++ {
+	for i := range uint32(8) {
 		b.downlinkChannels[i] = Channel{
 			Frequency: 923300000 + (i * 600000),
 			MinDR:     8,

@@ -63,7 +63,7 @@ func TestISM2400Band(t *testing.T) {
 		}
 
 		for _, c := range chans {
-			band.AddChannel(c, 0, 7)
+			require.NoError(t, band.AddChannel(c, 0, 7))
 		}
 
 		t.Run("GetCustomUplinkChannelIndices", func(t *testing.T) {

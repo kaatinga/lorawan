@@ -69,7 +69,7 @@ func (e *EUI64) UnmarshalBinary(data []byte) error {
 }
 
 // Scan implements sql.Scanner.
-func (e *EUI64) Scan(src interface{}) error {
+func (e *EUI64) Scan(src any) error {
 	b, ok := src.([]byte)
 	if !ok {
 		return errors.New("lorawan: []byte type expected")
@@ -352,9 +352,7 @@ func (p *CFListChannelMaskPayload) UnmarshalBinary(uplink bool, data []byte) err
 		pending = append(pending, cm)
 
 		if cm != chMaskNil {
-			for i := range pending {
-				p.ChannelMasks = append(p.ChannelMasks, pending[i])
-			}
+			p.ChannelMasks = append(p.ChannelMasks, pending...)
 			pending = []ChMask{}
 		}
 	}

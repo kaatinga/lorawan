@@ -146,7 +146,7 @@ func GetMACPayloadAndSize(uplink bool, c CID) (MACCommandPayload, int, error) {
 // RegisterProprietaryMACCommand registers a proprietary MAC command. Note
 // that there is no need to call this when the size of the payload is > 0 bytes.
 func RegisterProprietaryMACCommand(uplink bool, cid CID, payloadSize int) error {
-	if !(cid >= 128 && cid <= 255) {
+	if cid < 128 {
 		return fmt.Errorf("lorawan: invalid CID %x", byte(cid))
 	}
 
@@ -258,7 +258,7 @@ type ChMask [16]bool
 // MarshalBinary marshals the object in binary form.
 func (m ChMask) MarshalBinary() ([]byte, error) {
 	var n uint16
-	for i := uint(0); i < 16; i++ {
+	for i := range uint(16) {
 		if m[i] {
 			n |= 1 << i
 		}
@@ -277,7 +277,7 @@ func (m *ChMask) UnmarshalBinary(data []byte) error {
 	}
 
 	n := binary.LittleEndian.Uint16(data)
-	for i := uint(0); i < 16; i++ {
+	for i := range uint(16) {
 		if n&(1<<i) != 0 {
 			m[i] = true
 		}
