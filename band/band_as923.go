@@ -64,11 +64,7 @@ func (b *as923Band) GetRX1DataRateIndex(uplinkDR, rx1DROffset int) (int, error) 
 	}
 
 	effectiveRX1DROffset := []int{0, 1, 2, 3, 4, 5, -1, -2}[rx1DROffset]
-	dr := max(uplinkDR-effectiveRX1DROffset, minDR)
-
-	if dr > 5 {
-		dr = 5
-	}
+	dr := min(max(uplinkDR-effectiveRX1DROffset, minDR), 5)
 
 	return dr, nil
 }
