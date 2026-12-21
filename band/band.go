@@ -3,13 +3,12 @@
 package band
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 	"time"
 
-	"github.com/pkg/errors"
-
-	"github.com/brocaar/lorawan"
+	"github.com/kaatinga/lorawan"
 )
 
 const latest = "latest"
@@ -376,7 +375,7 @@ func (b *band) GetUplinkChannelIndexForFrequencyDR(frequency uint32, dr int) (in
 
 		c, err := b.GetUplinkChannel(i)
 		if err != nil {
-			return 0, errors.Wrap(err, "get channel error")
+			return 0, fmt.Errorf("get channel error: %w", err)
 		}
 
 		// there could be multiple channels using the same frequency, but with different data-rates.

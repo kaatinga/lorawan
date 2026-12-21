@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brocaar/lorawan"
+	"github.com/kaatinga/lorawan"
 	. "github.com/smartystreets/goconvey/convey"
 )
 

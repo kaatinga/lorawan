@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/brocaar/lorawan"
+	"github.com/kaatinga/lorawan"
 )
 
 type as923Band struct {

@@ -3,7 +3,7 @@ package band
 import (
 	"time"
 
-	"github.com/brocaar/lorawan"
+	"github.com/kaatinga/lorawan"
 )
 
 type eu443Band struct {
