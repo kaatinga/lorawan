@@ -33,12 +33,12 @@ var (
 
 // map[uplink]...
 var commandPayloadRegistry = map[bool]map[CID]func() CommandPayload{
-	true: map[CID]func() CommandPayload{
+	true: {
 		PackageVersionAns:           func() CommandPayload { return &PackageVersionAnsPayload{} },
 		AppTimeReq:                  func() CommandPayload { return &AppTimeReqPayload{} },
 		DeviceAppTimePeriodicityAns: func() CommandPayload { return &DeviceAppTimePeriodicityAnsPayload{} },
 	},
-	false: map[CID]func() CommandPayload{
+	false: {
 		AppTimeAns:                  func() CommandPayload { return &AppTimeAnsPayload{} },
 		DeviceAppTimePeriodicityReq: func() CommandPayload { return &DeviceAppTimePeriodicityReqPayload{} },
 		ForceDeviceResyncReq:        func() CommandPayload { return &ForceDeviceResyncReqPayload{} },

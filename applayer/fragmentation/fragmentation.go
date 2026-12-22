@@ -35,13 +35,13 @@ var (
 
 // map[uplink]...
 var commandPayloadRegistry = map[bool]map[CID]func() CommandPayload{
-	true: map[CID]func() CommandPayload{
+	true: {
 		PackageVersionAns:    func() CommandPayload { return &PackageVersionAnsPayload{} },
 		FragSessionSetupAns:  func() CommandPayload { return &FragSessionSetupAnsPayload{} },
 		FragSessionDeleteAns: func() CommandPayload { return &FragSessionDeleteAnsPayload{} },
 		FragSessionStatusAns: func() CommandPayload { return &FragSessionStatusAnsPayload{} },
 	},
-	false: map[CID]func() CommandPayload{
+	false: {
 		FragSessionSetupReq:  func() CommandPayload { return &FragSessionSetupReqPayload{} },
 		FragSessionDeleteReq: func() CommandPayload { return &FragSessionDeleteReqPayload{} },
 		DataFragment:         func() CommandPayload { return &DataFragmentPayload{} },

@@ -38,7 +38,7 @@ var (
 
 // map[uplink]...
 var commandPayloadRegistry = map[bool]map[CID]func() CommandPayload{
-	true: map[CID]func() CommandPayload{
+	true: {
 		PackageVersionAns:     func() CommandPayload { return &PackageVersionAnsPayload{} },
 		DevVersionAns:         func() CommandPayload { return &DevVersionAnsPayload{} },
 		DevRebootTimeAns:      func() CommandPayload { return &DevRebootTimeAnsPayload{} },
@@ -46,7 +46,7 @@ var commandPayloadRegistry = map[bool]map[CID]func() CommandPayload{
 		DevUpgradeImageAns:    func() CommandPayload { return &DevUpgradeImageAnsPayload{} },
 		DevDeleteImageAns:     func() CommandPayload { return &DevDeleteImageAnsPayload{} },
 	},
-	false: map[CID]func() CommandPayload{
+	false: {
 		DevVersionReq:         func() CommandPayload { return &DevVersionReqPayload{} },
 		DevRebootTimeReq:      func() CommandPayload { return &DevRebootTimeReqPayload{} },
 		DevRebootCountdownReq: func() CommandPayload { return &DevRebootCountdownReqPayload{} },

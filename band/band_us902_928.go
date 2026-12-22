@@ -212,8 +212,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 
 	if repeaterCompatible {
 		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-			LoRaWAN_1_0_0: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.0
+			LoRaWAN_1_0_0: {
+				latest: { // LoRaWAN 1.0.0
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 137, N: 129},
@@ -228,8 +228,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 230, N: 222},
 				},
 			},
-			LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
+			LoRaWAN_1_0_1: {
+				latest: { // LoRaWAN 1.0.1
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 134, N: 126},
@@ -244,8 +244,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 230, N: 222},
 				},
 			},
-			LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2A, LoRaWAN 1.0.2B
+			LoRaWAN_1_0_2: {
+				latest: { // LoRaWAN 1.0.2A, LoRaWAN 1.0.2B
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -260,8 +260,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 230, N: 222},
 				},
 			},
-			LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
+			LoRaWAN_1_0_3: {
+				latest: { // LoRaWAN 1.0.3A
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -276,8 +276,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 230, N: 222},
 				},
 			},
-			LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
+			LoRaWAN_1_1_0: {
+				latest: { // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -292,8 +292,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 230, N: 222},
 				},
 			},
-			latest: map[string]map[int]MaxPayloadSize{
-				RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+			latest: {
+				RegParamRevRP002_1_0_0: {
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -307,7 +307,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					12: {M: 230, N: 222},
 					13: {M: 230, N: 222},
 				},
-				RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+				RegParamRevRP002_1_0_1: {
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -321,7 +321,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					12: {M: 230, N: 222},
 					13: {M: 230, N: 222},
 				},
-				latest: map[int]MaxPayloadSize{ // RP002-1.0.2, RP002-1.0.3
+				latest: { // RP002-1.0.2, RP002-1.0.3
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -341,8 +341,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 		}
 	} else {
 		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-			LoRaWAN_1_0_0: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.0
+			LoRaWAN_1_0_0: {
+				latest: { // LoRaWAN 1.0.0
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 137, N: 129},
@@ -357,8 +357,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 250, N: 242},
 				},
 			},
-			LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
+			LoRaWAN_1_0_1: {
+				latest: { // LoRaWAN 1.0.1
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 134, N: 126},
@@ -373,8 +373,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 250, N: 242},
 				},
 			},
-			LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2A, LoRaWAN 1.0.2B
+			LoRaWAN_1_0_2: {
+				latest: { // LoRaWAN 1.0.2A, LoRaWAN 1.0.2B
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -389,8 +389,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 250, N: 242},
 				},
 			},
-			LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
+			LoRaWAN_1_0_3: {
+				latest: { // LoRaWAN 1.0.3A
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -405,8 +405,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 250, N: 242},
 				},
 			},
-			LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{ // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
+			LoRaWAN_1_1_0: {
+				latest: { // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -421,8 +421,8 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					13: {M: 250, N: 242},
 				},
 			},
-			latest: map[string]map[int]MaxPayloadSize{
-				RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+			latest: {
+				RegParamRevRP002_1_0_0: {
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -436,7 +436,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					12: {M: 250, N: 242},
 					13: {M: 250, N: 242},
 				},
-				RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+				RegParamRevRP002_1_0_1: {
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},
@@ -450,7 +450,7 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 					12: {M: 250, N: 242},
 					13: {M: 250, N: 242},
 				},
-				latest: map[int]MaxPayloadSize{ // RP002-1.0.2, RP002-1.0.3
+				latest: { // RP002-1.0.2, RP002-1.0.3
 					0: {M: 19, N: 11},
 					1: {M: 61, N: 53},
 					2: {M: 133, N: 125},

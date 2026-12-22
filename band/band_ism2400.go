@@ -99,8 +99,8 @@ func newISM2400Band(repeaterCompatible bool) (Band, error) {
 
 	if repeaterCompatible {
 		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-			latest: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{
+			latest: {
+				latest: {
 					0: {M: 59, N: 51},
 					1: {M: 123, N: 115},
 					2: {M: 228, N: 220},
@@ -114,8 +114,8 @@ func newISM2400Band(repeaterCompatible bool) (Band, error) {
 		}
 	} else {
 		b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-			latest: map[string]map[int]MaxPayloadSize{
-				latest: map[int]MaxPayloadSize{
+			latest: {
+				latest: {
 					0: {M: 59, N: 51},
 					1: {M: 123, N: 115},
 					2: {M: 248, N: 220},

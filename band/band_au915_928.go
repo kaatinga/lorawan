@@ -222,8 +222,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 			// repeater compatibility + dwell time
 			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				// LoRaWAN < 1.0.3 + < LoRaWAN 1.1.0B does not have dwell-time
-				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // A
+				LoRaWAN_1_0_3: {
+					latest: { // A
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -240,8 +240,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // B
+				LoRaWAN_1_1_0: {
+					latest: { // B
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -258,8 +258,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				latest: map[string]map[int]MaxPayloadSize{
-					RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+				latest: {
+					RegParamRevRP002_1_0_0: {
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -275,7 +275,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 230, N: 222},
 						13: {M: 230, N: 222},
 					},
-					RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+					RegParamRevRP002_1_0_1: {
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -291,7 +291,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 230, N: 222},
 						13: {M: 230, N: 222},
 					},
-					latest: map[int]MaxPayloadSize{ // RP002-1.0.2
+					latest: { // RP002-1.0.2
 						0:  {M: 0, N: 0},
 						1:  {M: 0, N: 0},
 						2:  {M: 19, N: 11},
@@ -312,8 +312,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 		} else {
 			// repeater compatible + no dwell time
 			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-				LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
+				LoRaWAN_1_0_1: {
+					latest: { // LoRaWAN 1.0.1
 						0: {M: 19, N: 11},
 						1: {M: 61, N: 53},
 						2: {M: 134, N: 126},
@@ -328,8 +328,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
-					RegParamRevA: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2A
+				LoRaWAN_1_0_2: {
+					RegParamRevA: { // LoRaWAN 1.0.2A
 						0: {M: 19, N: 11},
 						1: {M: 61, N: 53},
 						2: {M: 134, N: 126},
@@ -343,7 +343,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 230, N: 222},
 						13: {M: 230, N: 222},
 					},
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
+					latest: { // LoRaWAN 1.0.2B
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -360,8 +360,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
+				LoRaWAN_1_0_3: {
+					latest: { // LoRaWAN 1.0.3A
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -378,8 +378,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.1.0A, 1.1.0B
+				LoRaWAN_1_1_0: {
+					latest: { // LoRaWAN 1.1.0A, 1.1.0B
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -396,8 +396,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 230, N: 222},
 					},
 				},
-				latest: map[string]map[int]MaxPayloadSize{
-					RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+				latest: {
+					RegParamRevRP002_1_0_0: {
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -413,7 +413,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 230, N: 222},
 						13: {M: 230, N: 222},
 					},
-					RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+					RegParamRevRP002_1_0_1: {
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -429,7 +429,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 230, N: 222},
 						13: {M: 230, N: 222},
 					},
-					latest: map[int]MaxPayloadSize{ // RP002-1.0.2
+					latest: { // RP002-1.0.2
 						0:  {M: 59, N: 51},
 						1:  {M: 59, N: 51},
 						2:  {M: 59, N: 51},
@@ -453,8 +453,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 		if dt == lorawan.DwellTime400ms {
 			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				// LoRaWAN < 1.0.3 + < LoRaWAN 1.1.0B does not have dwell-time
-				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
+				LoRaWAN_1_0_3: {
+					latest: { // LoRaWAN 1.0.3A
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -471,8 +471,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.1.0B
+				LoRaWAN_1_1_0: {
+					latest: { // LoRaWAN 1.1.0B
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -489,8 +489,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				latest: map[string]map[int]MaxPayloadSize{
-					RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+				latest: {
+					RegParamRevRP002_1_0_0: {
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -506,7 +506,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 250, N: 242},
 						13: {M: 250, N: 242},
 					},
-					RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+					RegParamRevRP002_1_0_1: {
 						0: {M: 0, N: 0},
 						1: {M: 0, N: 0},
 						2: {M: 19, N: 11},
@@ -522,7 +522,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 250, N: 242},
 						13: {M: 250, N: 242},
 					},
-					latest: map[int]MaxPayloadSize{ // RP002-1.0.2, RP002-1.0.3
+					latest: { // RP002-1.0.2, RP002-1.0.3
 						0:  {M: 0, N: 0},
 						1:  {M: 0, N: 0},
 						2:  {M: 19, N: 11},
@@ -543,8 +543,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 		} else {
 			// no repeater compatibility + no dwell time
 			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
-				LoRaWAN_1_0_1: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.1
+				LoRaWAN_1_0_1: {
+					latest: { // LoRaWAN 1.0.1
 						0: {M: 19, N: 11},
 						1: {M: 61, N: 53},
 						2: {M: 134, N: 126},
@@ -559,8 +559,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				LoRaWAN_1_0_2: map[string]map[int]MaxPayloadSize{
-					RegParamRevA: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2A
+				LoRaWAN_1_0_2: {
+					RegParamRevA: { // LoRaWAN 1.0.2A
 						0: {M: 19, N: 11},
 						1: {M: 61, N: 53},
 						2: {M: 134, N: 126},
@@ -574,7 +574,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 250, N: 242},
 						13: {M: 250, N: 242},
 					},
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.2B
+					latest: { // LoRaWAN 1.0.2B
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -591,8 +591,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				LoRaWAN_1_0_3: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.0.3A
+				LoRaWAN_1_0_3: {
+					latest: { // LoRaWAN 1.0.3A
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -609,8 +609,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				LoRaWAN_1_1_0: map[string]map[int]MaxPayloadSize{
-					latest: map[int]MaxPayloadSize{ // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
+				LoRaWAN_1_1_0: {
+					latest: { // LoRaWAN 1.1.0A, LoRaWAN 1.1.0B
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -627,8 +627,8 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						13: {M: 250, N: 242},
 					},
 				},
-				latest: map[string]map[int]MaxPayloadSize{
-					RegParamRevRP002_1_0_0: map[int]MaxPayloadSize{
+				latest: {
+					RegParamRevRP002_1_0_0: {
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -644,7 +644,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 250, N: 242},
 						13: {M: 250, N: 242},
 					},
-					RegParamRevRP002_1_0_1: map[int]MaxPayloadSize{
+					RegParamRevRP002_1_0_1: {
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -660,7 +660,7 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 						12: {M: 250, N: 242},
 						13: {M: 250, N: 242},
 					},
-					latest: map[int]MaxPayloadSize{ // RP002-1.0.2, RP002-1.0.3
+					latest: { // RP002-1.0.2, RP002-1.0.3
 						0:  {M: 59, N: 51},
 						1:  {M: 59, N: 51},
 						2:  {M: 59, N: 51},
