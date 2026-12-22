@@ -172,7 +172,7 @@ func TestMACPayload(t *testing.T) {
 				})
 				Convey("Then FRMPayload=[]Payload{MACCommand{CID: DevStatusAns, Payload: DevStatusAnsPayload(Battery=10, Margin=20)}}", func() {
 
-					So(p.FRMPayload, ShouldHaveLength, 3)
+					So(p.FRMPayload, ShouldHaveLength, 2)
 					mac, ok := p.FRMPayload[0].(*MACCommand)
 					So(ok, ShouldBeTrue)
 					So(mac.CID, ShouldEqual, DevStatusAns)
@@ -184,7 +184,7 @@ func TestMACPayload(t *testing.T) {
 
 					// unparsable mac-data
 					So(p.FRMPayload[1].(*MACCommand).CID, ShouldEqual, 78)
-					So(p.FRMPayload[2].(*MACCommand).CID, ShouldEqual, 79)
+					So(p.FRMPayload[1].(*MACCommand).Payload, ShouldResemble, &ProprietaryMACCommandPayload{Bytes: []byte{79}})
 				})
 			})
 		})

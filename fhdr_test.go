@@ -350,8 +350,8 @@ func TestFHDR(t *testing.T) {
 					So(h.FCtrl, ShouldResemble, FCtrl{ADR: true, ADRACKReq: false, ACK: true, FPending: true, ClassB: true, fOptsLen: 5})
 				})
 
-				Convey("Then len(FOpts)=3", func() {
-					So(h.FOpts, ShouldHaveLength, 3)
+				Convey("Then len(FOpts)=2", func() {
+					So(h.FOpts, ShouldHaveLength, 2)
 					Convey("Then CID=LinkCheckAns", func() {
 						So(h.FOpts[0].(*MACCommand).CID, ShouldEqual, LinkCheckAns)
 					})
@@ -360,7 +360,7 @@ func TestFHDR(t *testing.T) {
 
 				Convey("Then the remaining mac data is still available", func() {
 					So(h.FOpts[1].(*MACCommand).CID, ShouldEqual, 78)
-					So(h.FOpts[2].(*MACCommand).CID, ShouldEqual, 79)
+					So(h.FOpts[1].(*MACCommand).Payload, ShouldResemble, &ProprietaryMACCommandPayload{Bytes: []byte{79}})
 				})
 
 				Convey("Then Payload=LinkCheckAnsPayload(Margin=7, GwCnt=9)", func() {

@@ -1,6 +1,7 @@
 package lorawan
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"testing"
@@ -1136,6 +1137,59 @@ func testMACPayloads(newPLFunc func() MACCommandPayload, tests []macPayloadTest)
 				So(pl.UnmarshalBinary(b), ShouldBeNil)
 				So(pl, ShouldResemble, t.Payload)
 			})
+		})
+	}
+}
+
+func TestDevStatusAnsIgnoresRFUBits(t *testing.T) {
+	for raw, want := range map[byte]int8{0xe5: -27, 0xc5: 5, 0x25: -27} {
+		var p DevStatusAnsPayload
+		if err := p.UnmarshalBinary([]byte{0, raw}); err != nil || p.Margin != want {
+			t.Errorf("%#x: margin %d, %v, want %d", raw, p.Margin, err, want)
+		}
+	}
+}
+
+func TestDecodeMACCommandsStopsAtAnUnknownOne(t *testing.T) {
+	const unknown = CID(0x7f)
+	for _, test := range []struct {
+		name   string
+		uplink bool
+		in     []byte
+		want   []CID
+		rest   []byte
+	}{
+		{"its bytes are not commands", true, []byte{0x02, 0x7f, 0x03, 0x07}, []CID{LinkCheckReq, unknown}, []byte{0x03, 0x07}},
+		{"last", true, []byte{0x03, 0x07, 0x7f}, []CID{LinkADRAns, unknown}, []byte{}},
+		{"downlink", false, []byte{0x06, 0x7f, 0x06}, []CID{DevStatusReq, unknown}, []byte{0x06}},
+		{"every uplink command without a payload", true, []byte{0x02, 0x04, 0x08, 0x09, 0x0c, 0x0d}, []CID{LinkCheckReq, DutyCycleAns, RXTimingSetupAns, TXParamSetupAns, ADRParamSetupAns, DeviceTimeReq}, nil},
+		{"every downlink command without a payload", false, []byte{0x06, 0x10}, []CID{DevStatusReq, PingSlotInfoAns}, nil},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			out, err := decodeDataPayloadToMACCommands(test.uplink, []Payload{&DataPayload{Bytes: test.in}})
+			if err != nil || len(out) != len(test.want) {
+				t.Fatalf("%d commands, %v, want %d", len(out), err, len(test.want))
+			}
+			var raw []byte
+			for i, p := range out {
+				c := p.(*MACCommand)
+				if c.CID != test.want[i] {
+					t.Errorf("command %d is %v, want %v", i, c.CID, test.want[i])
+				}
+				if c.CID == unknown {
+					if rest := c.Payload.(*ProprietaryMACCommandPayload).Bytes; !bytes.Equal(rest, test.rest) {
+						t.Errorf("rest %x, want %x", rest, test.rest)
+					}
+				}
+				b, err := c.MarshalBinary()
+				if err != nil {
+					t.Fatal(err)
+				}
+				raw = append(raw, b...)
+			}
+			if !bytes.Equal(raw, test.in) {
+				t.Errorf("encodes back to %x, want %x", raw, test.in)
+			}
 		})
 	}
 }

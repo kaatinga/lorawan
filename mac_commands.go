@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"sync"
 	"time"
 )
@@ -86,7 +87,7 @@ type macPayloadInfo struct {
 // Note that MAC command that do not have a payload are not included in this
 // list.
 var macPayloadRegistry = map[bool]map[CID]macPayloadInfo{
-	false: map[CID]macPayloadInfo{
+	false: {
 		ResetConf:           {1, func() MACCommandPayload { return &ResetConfPayload{} }},
 		LinkCheckAns:        {2, func() MACCommandPayload { return &LinkCheckAnsPayload{} }},
 		LinkADRReq:          {4, func() MACCommandPayload { return &LinkADRReqPayload{} }},
@@ -105,7 +106,7 @@ var macPayloadRegistry = map[bool]map[CID]macPayloadInfo{
 		RejoinParamSetupReq: {1, func() MACCommandPayload { return &RejoinParamSetupReqPayload{} }},
 		DeviceModeConf:      {1, func() MACCommandPayload { return &DeviceModeConfPayload{} }},
 	},
-	true: map[CID]macPayloadInfo{
+	true: {
 		ResetInd:            {1, func() MACCommandPayload { return &ResetIndPayload{} }},
 		LinkADRAns:          {1, func() MACCommandPayload { return &LinkADRAnsPayload{} }},
 		RXParamSetupAns:     {1, func() MACCommandPayload { return &RXParamSetupAnsPayload{} }},
@@ -119,6 +120,12 @@ var macPayloadRegistry = map[bool]map[CID]macPayloadInfo{
 		RejoinParamSetupAns: {1, func() MACCommandPayload { return &RejoinParamSetupAnsPayload{} }},
 		DeviceModeInd:       {1, func() MACCommandPayload { return &DeviceModeIndPayload{} }},
 	},
+}
+
+// macNoPayload has the defined MAC commands that carry no payload, for uplink and downlink.
+var macNoPayload = map[bool][]CID{
+	false: {DevStatusReq, PingSlotInfoAns},
+	true:  {LinkCheckReq, DutyCycleAns, RXTimingSetupAns, TXParamSetupAns, ADRParamSetupAns, DeviceTimeReq},
 }
 
 // DwellTime defines the dwell time type.
@@ -593,10 +600,12 @@ func (p *DevStatusAnsPayload) UnmarshalBinary(data []byte) error {
 		return errors.New("lorawan: 2 bytes of data are expected")
 	}
 	p.Battery = data[0]
-	if data[1] > 31 {
-		p.Margin = int8(data[1]) - 64
+	// Some devices do not clear the two RFU bits.
+	margin := data[1] & 0x3f
+	if margin > 31 {
+		p.Margin = int8(margin) - 64
 	} else {
-		p.Margin = int8(data[1])
+		p.Margin = int8(margin)
 	}
 	return nil
 }
@@ -1312,11 +1321,15 @@ func decodeDataPayloadToMACCommands(uplink bool, payloads []Payload) ([]Payload,
 	var out []Payload
 
 	for i := 0; i < len(dataPL.Bytes); i++ {
-		if _, s, err := GetMACPayloadAndSize(uplink, CID(dataPL.Bytes[i])); err != nil {
-			plLen = 0
-		} else {
-			plLen = s
+		cid := CID(dataPL.Bytes[i])
+		_, size, err := GetMACPayloadAndSize(uplink, cid)
+		if err != nil && !slices.Contains(macNoPayload[uplink], cid) {
+			// The length of an unknown command is unknown too, so the bytes after it must not be
+			// read as commands. They stay with it as they came.
+			out = append(out, &MACCommand{CID: cid, Payload: &ProprietaryMACCommandPayload{Bytes: slices.Clone(dataPL.Bytes[i+1:])}})
+			break
 		}
+		plLen = size
 
 		if len(dataPL.Bytes[i:]) < plLen+1 {
 			return nil, errors.New("lorawan: not enough remaining bytes")
@@ -1324,7 +1337,7 @@ func decodeDataPayloadToMACCommands(uplink bool, payloads []Payload) ([]Payload,
 
 		mc := &MACCommand{}
 		if err := mc.UnmarshalBinary(uplink, dataPL.Bytes[i:i+1+plLen]); err != nil {
-			log.Printf("warning: unmarshal mac-command error (skipping remaining mac-command bytes): %s", err)
+			log.Printf("warning: unmarshal mac-command error: %s", err)
 		}
 
 		out = append(out, mc)
