@@ -1,99 +1,100 @@
-# LoRaWAN (Go)
+# lorawan
 
-![Tests](https://github.com/brocaar/lorawan/actions/workflows/main.yml/badge.svg?branch=master)
-[![GoDoc](https://godoc.org/github.com/brocaar/lorawan?status.svg)](https://godoc.org/github.com/brocaar/lorawan)
+[![Go CI](https://github.com/kaatinga/lorawan/actions/workflows/golang_ci.yml/badge.svg)](https://github.com/kaatinga/lorawan/actions/workflows/golang_ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/kaatinga/lorawan.svg)](https://pkg.go.dev/github.com/kaatinga/lorawan)
+[![GitHub release](https://img.shields.io/github/release/kaatinga/lorawan.svg)](https://github.com/kaatinga/lorawan/releases)
+[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Note:** This repository has been archived. With ChirpStack v4, this
-code has migrated to [https://github.com/chirpstack/chirpstack/tree/master/lrwn](https://github.com/chirpstack/chirpstack/tree/master/lrwn).
+A Go package that reads and writes LoRaWAN 1.0 and 1.1 frames: decoding, encryption, MIC
+calculation and MAC commands, with the regional parameters and the application layer protocols in
+sub-packages. It is the codec only. Sessions, frame counters and scheduling belong to the network
+server that uses it.
 
-Package lorawan provides structures and tools to read and write LoRaWAN
-1.0 and 1.1 frames from and to a slice of bytes.
+This is the actively maintained continuation of
+[brocaar/lorawan](https://github.com/brocaar/lorawan), the Go package behind ChirpStack v3. The
+original was archived when ChirpStack v4 moved to Rust. Development in Go goes on here, and
+fixes made in the Rust successor,
+[lrwn](https://github.com/chirpstack/chirpstack/tree/master/lrwn), are reviewed and ported when they
+apply. The last review covered ChirpStack 4.20.2. The project is not affiliated with ChirpStack.
 
-The following structures are implemented (+ fields):
+## Installation
 
+```bash
+go get github.com/kaatinga/lorawan
 ```
-PHYPayload    (MHDR | MACPayload | MIC)
-MACPayload    (FHDR | FPort | FRMPayload)
-FHDR          (DevAddr | FCtrl | FCnt | FOpts)
+
+The Go version it needs is in [go.mod](go.mod).
+
+## Usage
+
+Check and decrypt an uplink of a LoRaWAN 1.0 device:
+
+```go
+func decode(raw []byte, nwkSKey, appSKey lorawan.AES128Key) ([]byte, error) {
+	var phy lorawan.PHYPayload
+	if err := phy.UnmarshalBinary(raw); err != nil {
+		return nil, err
+	}
+	// The frame carries the 16 low bits of the counter. Set the full 32-bit value of the
+	// session in FHDR.FCnt before this check once the counter has passed 65535.
+	ok, err := phy.ValidateUplinkDataMIC(lorawan.LoRaWAN1_0, 0, 0, 0, nwkSKey, nwkSKey)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, errors.New("invalid MIC")
+	}
+	if err := phy.DecryptFRMPayload(appSKey); err != nil {
+		return nil, err
+	}
+	mac, ok := phy.MACPayload.(*lorawan.MACPayload)
+	if !ok || len(mac.FRMPayload) == 0 {
+		return nil, nil
+	}
+	data, ok := mac.FRMPayload[0].(*lorawan.DataPayload)
+	if !ok {
+		return nil, errors.New("the frame carries MAC commands")
+	}
+	return data.Bytes, nil
+}
 ```
 
-The Following message types (MType) are implemented:
+More examples, including join-request, join-accept and LoRaWAN 1.1 frames, are in the
+[documentation](https://pkg.go.dev/github.com/kaatinga/lorawan#pkg-examples).
 
-* JoinRequest
-* RejoinRequest
-* JoinAccept
-* UnconfirmedDataUp
-* UnconfirmedDataDown
-* ConfirmedDataUp
-* ConfirmedDataDown
-* Proprietary
+## What it covers
 
-The following MAC commands (and their optional payloads) are implemented:
+- **Frames:** join-request, rejoin-request, join-accept, confirmed and unconfirmed data in both
+  directions, proprietary.
+- **MAC commands:** all of LoRaWAN 1.0 and 1.1 for classes A, B and C. Register proprietary ones
+  (0x80 to 0xFF) with `RegisterProprietaryMACCommand`.
 
-* ResetInd
-* ResetConf
-* LinkCheckReq
-* LinkCheckAns
-* LinkADRReq
-* LinkADRAns
-* DutyCycleReq
-* DutyCycleAns
-* RXParamSetupReq
-* RXParamSetupAns
-* DevStatusReq
-* DevStatusAns
-* NewChannelReq
-* NewChannelAns
-* RXTimingSetupReq
-* RXTimingSetupAns
-* TXParamSetupReq
-* TXParamSetupAns
-* DLChannelReq
-* DLChannelAns
-* RekeyInd
-* RekeyConf
-* ADRParamSetupReq
-* ADRParamSetupAns
-* DeviceTimeReq
-* DeviceTimeAns
-* ForceRejoinReq
-* RejoinParamSetupReq
-* RejoinParamSetupAns
-* PingSlotInfoReq
-* PingSlotInfoAns
-* PingSlotChannelReq
-* PingSlotChannelAns
-* BeaconFreqReq
-* BeaconFreqAns
-* DeviceModeInd
-* DeviceModeConf
-* Proprietary commands (0x80 - 0xFF) can be registered with RegisterProprietaryMACCommand
+| Package | Content |
+| --- | --- |
+| `airtime` | Time on air of a LoRa frame |
+| `applayer/clocksync` | Application Layer Clock Synchronization |
+| `applayer/firmwaremanagement` | Firmware Management Protocol |
+| `applayer/fragmentation` | Fragmented Data Block Transport |
+| `applayer/multicastsetup` | Remote Multicast Setup |
+| `band` | Regional parameters: channels, data rates, payload sizes |
+| `gps` | Conversion between time and GPS epoch time |
+| `sensitivity` | Receiver sensitivity |
 
+LoRaWAN Relay (TS011), version 2 of the application layer protocols and the regional parameters
+after RP002-1.0.3 are not implemented.
 
-## Sub-packages
+## Differences from brocaar/lorawan
 
-* `airtime` functions for calculating TX time-on-air
-* `band` ISM band configuration from the LoRaWAN Regional Parameters specification
-* `backend` Structs matching the LoRaWAN Backend Interface specification object
-* `backend/joinserver` LoRaWAN Backend Interface join-server interface implementation (`http.Handler`)
-* `applayer/clocksync` Application Layer Clock Synchronization over LoRaWAN
-* `applayer/multicastsetup` Application Layer Remote Multicast Setup over LoRaWAN
-* `applayer/fragmentation` Fragmented Data Block Transport over LoRaWAN
-* `applayer/firmwaremanagement` Firmware Management Protocol over LoRaWAN
-* `gps` functions to handle Time <> GPS Epoch time conversion
-
-## Documentation
-
-See https://godoc.org/github.com/brocaar/lorawan. There is also an [examples](https://godoc.org/github.com/brocaar/lorawan#pkg-examples)
-section with usage examples. When using this package, knowledge about the LoRaWAN specification is needed.
-You can download the LoRaWAN specification here: https://lora-alliance.org/lorawan-for-developers
-
-## Support
-
-For questions, feedback or support, please refer to the ChirpStack Community Forum:
-[https://forum.chirpstack.io](https://forum.chirpstack.io/).
+- The module is `github.com/kaatinga/lorawan`. To move over, change the import path.
+- The `backend` package (LoRaWAN Backend Interfaces and join server) is removed.
+- An unknown MAC command ends the decoding: the commands before it are returned, and the bytes
+  after it stay in its payload. They used to be read as further commands.
+- `DevStatusAns` ignores the two reserved bits of the margin, which some devices do not clear
+  (ported from the Rust version).
+- Dependencies are up to date.
 
 ## License
 
-This package is distributed under the MIT license which can be found in ``LICENSE``.
-LoRaWAN is a trademark of the LoRa Alliance Inc. (https://www.lora-alliance.org/).
+MIT, see [LICENSE](LICENSE). The original code is by Orne Brocaar and contributors.
+
+LoRaWAN is a trademark of the LoRa Alliance.
