@@ -74,14 +74,16 @@ More examples, including join-request, join-accept and LoRaWAN 1.1 frames, are i
 | `airtime` | Time on air of a LoRa frame |
 | `applayer/clocksync` | Application Layer Clock Synchronization |
 | `applayer/firmwaremanagement` | Firmware Management Protocol |
-| `applayer/fragmentation` | Fragmented Data Block Transport |
+| `applayer/fragmentation` | Fragmented Data Block Transport v1.0.0 |
+| `applayer/fragmentationv2` | Fragmented Data Block Transport v2.0.0 |
 | `applayer/multicastsetup` | Remote Multicast Setup |
 | `band` | Regional parameters: channels, data rates, payload sizes |
 | `gps` | Conversion between time and GPS epoch time |
+| `keys` | Session keys after a join, LoRaWAN 1.0 and 1.1 |
 | `sensitivity` | Receiver sensitivity |
 
-LoRaWAN Relay (TS011), version 2 of the application layer protocols and the regional parameters
-after RP002-1.0.3 are not implemented.
+LoRaWAN Relay (TS011), version 2 of clock synchronization and multicast setup, and the regional
+parameters after RP002-1.0.3 are not implemented.
 
 ## Differences from brocaar/lorawan
 
@@ -91,6 +93,9 @@ after RP002-1.0.3 are not implemented.
   after it stay in its payload. They used to be read as further commands.
 - `DevStatusAns` ignores the two reserved bits of the margin, which some devices do not clear
   (ported from the Rust version).
+- Packages `keys` and `applayer/fragmentationv2` are new, ported from the Rust version. Its parity
+  fragments suit devices with Semtech's LoRa Basics Modem, not TS004-2.0.0; ours follow the
+  specification by default and offer both.
 - Dependencies are up to date.
 
 ## License
