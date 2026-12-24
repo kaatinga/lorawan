@@ -111,7 +111,7 @@ func (b *us902Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 	for _, c := range deviceEnabledChannels {
 		// make sure that we don't exceed the chMask length. in case we exceed
 		// we ignore the channel as it might have been removed from the network
-		if c < len(chMask) {
+		if c >= 0 && c < len(chMask) {
 			chMask[c] = true
 		}
 	}
@@ -131,15 +131,15 @@ func (b *us902Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 			}
 		} else {
 			for i, enabled := range pl.ChMask {
-				if int(pl.Redundancy.ChMaskCntl*16)+i >= len(chMask) && !enabled {
+				if int(pl.Redundancy.ChMaskCntl)*16+i >= len(chMask) && !enabled {
 					continue
 				}
 
-				if int(pl.Redundancy.ChMaskCntl*16)+i >= len(chMask) {
+				if int(pl.Redundancy.ChMaskCntl)*16+i >= len(chMask) {
 					return nil, ErrChannelDoesNotExist
 				}
 
-				chMask[int(pl.Redundancy.ChMaskCntl*16)+i] = enabled
+				chMask[int(pl.Redundancy.ChMaskCntl)*16+i] = enabled
 			}
 		}
 	}
@@ -205,6 +205,10 @@ func newUS902Band(repeaterCompatible bool) (Band, error) {
 			-16,
 			-18,
 			-20,
+			-22,
+			-24,
+			-26,
+			-28,
 		},
 		uplinkChannels:   make([]Channel, 72),
 		downlinkChannels: make([]Channel, 8),

@@ -64,7 +64,8 @@ func (b *as923Band) GetRX1DataRateIndex(uplinkDR, rx1DROffset int) (int, error) 
 	}
 
 	effectiveRX1DROffset := []int{0, 1, 2, 3, 4, 5, -1, -2}[rx1DROffset]
-	dr := min(max(uplinkDR-effectiveRX1DROffset, minDR), 5)
+	// DR6 and DR7 are allowed since RP002-1.0.0; before that the limit was DR5.
+	dr := min(max(uplinkDR-effectiveRX1DROffset, minDR), 7)
 
 	return dr, nil
 }
@@ -320,8 +321,8 @@ func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset
 						7: {M: 250, N: 242},
 					},
 				},
-				RegParamRevRP002_1_0_0: {
-					latest: { // RP002-1.0.0
+				latest: {
+					RegParamRevRP002_1_0_0: { // RP002-1.0.0
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},
 						2: {M: 59, N: 51},
@@ -331,8 +332,6 @@ func newAS923Band(repeaterCompatible bool, dt lorawan.DwellTime, frequencyOffset
 						6: {M: 250, N: 242},
 						7: {M: 250, N: 242},
 					},
-				},
-				latest: {
 					latest: { // RP002-1.0.1, RP002-1.0.2, RP002-1.0.3
 						0: {M: 59, N: 51},
 						1: {M: 59, N: 51},

@@ -20,10 +20,16 @@ const (
 	CodingRate48 CodingRate = 4
 )
 
-// CalculateLoRaAirtime calculates the airtime for a LoRa modulated frame.
+// CalculateLoRaAirtime calculates the airtime for a LoRa modulated frame. The bandwidth is in kHz.
+// The payload CRC is counted: LoRaWAN downlinks have none, so for them the result can be up to one
+// block of symbols too long.
 func CalculateLoRaAirtime(payloadSize, sf, bandwidth, preambleNumber int, codingRate CodingRate, headerEnabled, lowDataRateOptimization bool) (time.Duration, error) {
 	symbolDuration := CalculateLoRaSymbolDuration(sf, bandwidth)
 	preambleDuration := CalculateLoRaPreambleDuration(symbolDuration, preambleNumber)
+	if sf < 7 {
+		// SF5 and SF6 have two symbols more between the preamble and the header.
+		preambleDuration += 2 * symbolDuration
+	}
 
 	payloadSymbolNumber, err := CalculateLoRaPayloadSymbolNumber(payloadSize, sf, codingRate, headerEnabled, lowDataRateOptimization)
 	if err != nil {
@@ -66,7 +72,23 @@ func CalculateLoRaPayloadSymbolNumber(payloadSize, sf int, codingRate CodingRate
 
 	a := 8*pl - 4*spreadingFactor + 28 + 16 - 20*h
 	b := 4 * (spreadingFactor - 2*de)
+	if sf < 7 {
+		// SF5 and SF6 lack the 8 bits in the header block and know no low data rate optimization.
+		a -= 8
+		b = 4 * spreadingFactor
+	}
 	c := cr + 4
 
 	return int(8 + math.Max(math.Ceil(a/b)*c, 0)), nil
+}
+
+// CalculateFSKAirtime calculates the airtime of a LoRaWAN FSK frame: preamble, 3 bytes of sync
+// word, a length byte, the payload and 2 bytes of CRC. LoRaWAN has 5 bytes of preamble and, in
+// EU868 (DR7), 50000 bit/s.
+func CalculateFSKAirtime(payloadSize, preambleSize, bitRate int) (time.Duration, error) {
+	if bitRate <= 0 {
+		return 0, errors.New("bitRate must be positive")
+	}
+	bits := 8 * (preambleSize + 3 + 1 + payloadSize + 2)
+	return time.Duration(bits) * time.Second / time.Duration(bitRate), nil
 }

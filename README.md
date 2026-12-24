@@ -71,7 +71,7 @@ More examples, including join-request, join-accept and LoRaWAN 1.1 frames, are i
 
 | Package | Content |
 | --- | --- |
-| `airtime` | Time on air of a LoRa frame |
+| `airtime` | Time on air of a LoRa or FSK frame |
 | `applayer/clocksync` | Application Layer Clock Synchronization |
 | `applayer/firmwaremanagement` | Firmware Management Protocol |
 | `applayer/fragmentation` | Fragmented Data Block Transport v1.0.0 |
@@ -96,6 +96,14 @@ parameters after RP002-1.0.3 are not implemented.
 - Packages `keys` and `applayer/fragmentationv2` are new, ported from the Rust version. Its parity
   fragments suit devices with Semtech's LoRa Basics Modem, not TS004-2.0.0; ours follow the
   specification by default and offer both.
+- A MAC command cut off at the end of the frame no longer hides the ones before it: they are
+  returned together with the error.
+- Encryption returns a new slice and never writes into the caller's.
+- 2.4 GHz frequencies work in every MAC command and in the CFList, not only in `NewChannelReq`.
+- `band`: errors in the tables of AS923, AU915, ISM2400, KR920 and US915 are corrected, and a
+  negative index gives an error, not a panic.
+- Reserved bits are ignored when a frame is read, and wrong bit masks in clock synchronization,
+  multicast setup and firmware management are corrected.
 - Dependencies are up to date.
 
 ## License

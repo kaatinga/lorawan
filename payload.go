@@ -259,7 +259,7 @@ func (l *CFList) UnmarshalBinary(data []byte) error {
 }
 
 // CFListChannelPayload holds a list of (up to 5) channel frequencies.
-// Each frequency is in Hz and must be a multiple of 100.
+// Each frequency is in Hz and must be a multiple of 100 (of 200 from 2.4 GHz).
 type CFListChannelPayload struct {
 	Channels [5]uint32
 }
@@ -269,18 +269,11 @@ func (p CFListChannelPayload) MarshalBinary() ([]byte, error) {
 	out := make([]byte, 0)
 
 	for _, f := range p.Channels {
-		if f%100 != 0 {
-			return nil, errors.New("lorawan: frequency must be a multiple of 100")
+		b, err := encodeFrequency(f)
+		if err != nil {
+			return nil, err
 		}
-
-		f = f / 100
-		if f > (1<<24)-1 {
-			return nil, errors.New("lorawan: max value of frequency is 2^24-1")
-		}
-
-		b := make([]byte, 4)
-		binary.LittleEndian.PutUint32(b, f)
-		out = append(out, b[:3]...)
+		out = append(out, b[:]...)
 	}
 
 	return out, nil
@@ -297,12 +290,7 @@ func (p *CFListChannelPayload) UnmarshalBinary(uplink bool, data []byte) error {
 	}
 
 	for i := 0; i < len(data)/3; i++ {
-		p.Channels[i] = binary.LittleEndian.Uint32([]byte{
-			data[i*3],
-			data[i*3+1],
-			data[i*3+2],
-			0,
-		}) * 100
+		p.Channels[i] = decodeFrequency(data[i*3 : i*3+3])
 	}
 
 	return nil
@@ -435,7 +423,7 @@ func (p *JoinAcceptPayload) UnmarshalBinary(uplink bool, data []byte) error {
 	if err := p.DLSettings.UnmarshalBinary(data[10:11]); err != nil {
 		return err
 	}
-	p.RXDelay = uint8(data[11])
+	p.RXDelay = data[11] & 0x0f // the other bits are RFU
 
 	if l == 28 {
 		p.CFList = &CFList{}

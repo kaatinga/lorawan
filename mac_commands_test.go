@@ -726,7 +726,7 @@ func TestDLChannelReqPayload(t *testing.T) {
 		}{
 			{0, 868100000, []byte{0, 40, 118, 132}, nil},
 			{1, 868200000, []byte{1, 16, 122, 132}, nil},
-			{0, 868100099, nil, errors.New("lorawan: Freq must be a multiple of 100")},
+			{0, 868100099, nil, errors.New("lorawan: frequency must be a multiple of 100")},
 		}
 
 		for i, test := range tests {
@@ -842,11 +842,11 @@ func TestMACPayloads(t *testing.T) {
 		tests := []macPayloadTest{
 			{
 				Payload:       &BeaconFreqReqPayload{Frequency: 101},
-				ExpectedError: errors.New("lorawan: Frequency must be a multiple of 100"),
+				ExpectedError: errors.New("lorawan: frequency must be a multiple of 100"),
 			},
 			{
 				Payload:       &BeaconFreqReqPayload{Frequency: 1677721600},
-				ExpectedError: errors.New("lorawan: max value of Frequency is 2^24 - 1"),
+				ExpectedError: errors.New("lorawan: frequency does not fit in 24 bits"),
 			},
 			{
 				Payload:       &BeaconFreqReqPayload{Frequency: 868100000},
@@ -876,11 +876,11 @@ func TestMACPayloads(t *testing.T) {
 		tests := []macPayloadTest{
 			{
 				Payload:       &PingSlotChannelReqPayload{Frequency: 101},
-				ExpectedError: errors.New("lorawan: Frequency must be a multiple of 100"),
+				ExpectedError: errors.New("lorawan: frequency must be a multiple of 100"),
 			},
 			{
 				Payload:       &PingSlotChannelReqPayload{Frequency: 1677721600},
-				ExpectedError: errors.New("lorawan: max value of Frequency is 2^24 - 1"),
+				ExpectedError: errors.New("lorawan: frequency does not fit in 24 bits"),
 			},
 			{
 				Payload:       &PingSlotChannelReqPayload{Frequency: 868100000, DR: 16},
@@ -936,8 +936,8 @@ func TestMACPayloads(t *testing.T) {
 				ExpectedBytes: []byte{1},
 			},
 			{
-				Payload:       &ResetIndPayload{DevLoRaWANVersion: Version{Minor: 8}},
-				ExpectedError: errors.New("lorawan: max value of Minor is 7"),
+				Payload:       &ResetIndPayload{DevLoRaWANVersion: Version{Minor: 16}},
+				ExpectedError: errors.New("lorawan: max value of Minor is 15"),
 			},
 		}
 
@@ -951,8 +951,8 @@ func TestMACPayloads(t *testing.T) {
 				ExpectedBytes: []byte{1},
 			},
 			{
-				Payload:       &ResetConfPayload{ServLoRaWANVersion: Version{Minor: 8}},
-				ExpectedError: errors.New("lorawan: max value of Minor is 7"),
+				Payload:       &ResetConfPayload{ServLoRaWANVersion: Version{Minor: 16}},
+				ExpectedError: errors.New("lorawan: max value of Minor is 15"),
 			},
 		}
 
@@ -966,8 +966,8 @@ func TestMACPayloads(t *testing.T) {
 				ExpectedBytes: []byte{1},
 			},
 			{
-				Payload:       &RekeyIndPayload{DevLoRaWANVersion: Version{Minor: 8}},
-				ExpectedError: errors.New("lorawan: max value of Minor is 7"),
+				Payload:       &RekeyIndPayload{DevLoRaWANVersion: Version{Minor: 16}},
+				ExpectedError: errors.New("lorawan: max value of Minor is 15"),
 			},
 		}
 
@@ -981,8 +981,8 @@ func TestMACPayloads(t *testing.T) {
 				ExpectedBytes: []byte{1},
 			},
 			{
-				Payload:       &RekeyConfPayload{ServLoRaWANVersion: Version{Minor: 8}},
-				ExpectedError: errors.New("lorawan: max value of Minor is 7"),
+				Payload:       &RekeyConfPayload{ServLoRaWANVersion: Version{Minor: 16}},
+				ExpectedError: errors.New("lorawan: max value of Minor is 15"),
 			},
 		}
 

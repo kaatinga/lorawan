@@ -8,14 +8,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"log"
 	"slices"
 	"sync"
 	"time"
 )
 
-// macPayloadMutex is used when registering proprietary MAC command payloads to
-// the macPayloadRegistry.
+// macPayloadMutex guards macPayloadRegistry and macNoPayload, which change when
+// proprietary MAC commands are registered.
 var macPayloadMutex sync.RWMutex
 
 // CID defines the MAC command identifier.
@@ -150,27 +149,43 @@ func GetMACPayloadAndSize(uplink bool, c CID) (MACCommandPayload, int, error) {
 	return v.payload(), v.size, nil
 }
 
-// RegisterProprietaryMACCommand registers a proprietary MAC command. Note
-// that there is no need to call this when the size of the payload is > 0 bytes.
+// RegisterProprietaryMACCommand registers a proprietary MAC command, also one
+// without a payload: decoding ends at a command that is not known.
 func RegisterProprietaryMACCommand(uplink bool, cid CID, payloadSize int) error {
 	if cid < 128 {
 		return fmt.Errorf("lorawan: invalid CID %x", byte(cid))
 	}
 
-	if payloadSize == 0 {
-		// no need to register the payload size
-		return nil
+	if payloadSize < 0 {
+		return errors.New("lorawan: the payload size must not be negative")
 	}
 
 	macPayloadMutex.Lock()
 	defer macPayloadMutex.Unlock()
 
+	macNoPayload[uplink] = slices.DeleteFunc(macNoPayload[uplink], func(c CID) bool { return c == cid })
+	delete(macPayloadRegistry[uplink], cid)
+	if payloadSize == 0 {
+		macNoPayload[uplink] = append(macNoPayload[uplink], cid)
+		return nil
+	}
 	macPayloadRegistry[uplink][cid] = macPayloadInfo{
 		size:    payloadSize,
 		payload: func() MACCommandPayload { return &ProprietaryMACCommandPayload{} },
 	}
 
 	return nil
+}
+
+// macCommandSize returns the payload size of a MAC command and whether the command is known.
+func macCommandSize(uplink bool, c CID) (int, bool) {
+	macPayloadMutex.RLock()
+	defer macPayloadMutex.RUnlock()
+
+	if v, ok := macPayloadRegistry[uplink][c]; ok {
+		return v.size, true
+	}
+	return 0, slices.Contains(macNoPayload[uplink], c)
 }
 
 // MACCommandPayload is the interface that every MACCommand payload
@@ -285,9 +300,7 @@ func (m *ChMask) UnmarshalBinary(data []byte) error {
 
 	n := binary.LittleEndian.Uint16(data)
 	for i := range uint(16) {
-		if n&(1<<i) != 0 {
-			m[i] = true
-		}
+		m[i] = n&(1<<i) != 0
 	}
 
 	return nil
@@ -397,15 +410,9 @@ func (p *LinkADRAnsPayload) UnmarshalBinary(data []byte) error {
 	if len(data) != 1 {
 		return errors.New("lorawan: 1 byte of data is expected")
 	}
-	if data[0]&(1<<0) > 0 {
-		p.ChannelMaskACK = true
-	}
-	if data[0]&(1<<1) > 0 {
-		p.DataRateACK = true
-	}
-	if data[0]&(1<<2) > 0 {
-		p.PowerACK = true
-	}
+	p.ChannelMaskACK = data[0]&(1<<0) != 0
+	p.DataRateACK = data[0]&(1<<1) != 0
+	p.PowerACK = data[0]&(1<<2) != 0
 	return nil
 }
 
@@ -430,6 +437,9 @@ func (p *DutyCycleReqPayload) UnmarshalBinary(data []byte) error {
 		return errors.New("lorawan: 1 byte of data is expected")
 	}
 	p.MaxDCycle = data[0]
+	if p.MaxDCycle != 255 { // 255 is LoRaWAN 1.0: switch off
+		p.MaxDCycle &= 0x0f // the other bits are RFU
+	}
 	return nil
 }
 
@@ -500,23 +510,15 @@ type RXParamSetupReqPayload struct {
 
 // MarshalBinary marshals the object in binary form.
 func (p RXParamSetupReqPayload) MarshalBinary() ([]byte, error) {
-	b := make([]byte, 5)
-	if p.Frequency/100 >= 16777216 { // 2^24
-		return b, errors.New("lorawan: max value of Frequency is 2^24-1")
-	}
-	if p.Frequency%100 != 0 {
-		return b, errors.New("lorawan: Frequency must be a multiple of 100")
-	}
-	bytes, err := p.DLSettings.MarshalBinary()
+	freq, err := encodeFrequency(p.Frequency)
 	if err != nil {
-		return b, err
+		return nil, err
 	}
-	b[0] = bytes[0]
-
-	binary.LittleEndian.PutUint32(b[1:5], p.Frequency/100)
-	// we don't return the last octet which is fine since we're only interested
-	// in the 24 LSB of Frequency
-	return b[0:4], nil
+	b, err := p.DLSettings.MarshalBinary()
+	if err != nil {
+		return nil, err
+	}
+	return append(b, freq[:]...), nil
 }
 
 // UnmarshalBinary decodes the object from binary form.
@@ -527,12 +529,7 @@ func (p *RXParamSetupReqPayload) UnmarshalBinary(data []byte) error {
 	if err := p.DLSettings.UnmarshalBinary(data[0:1]); err != nil {
 		return err
 	}
-	// append one block of empty bits at the end of the slice since the
-	// binary to uint32 expects 32 bits.
-	b := make([]byte, len(data))
-	copy(b, data)
-	b = append(b, byte(0))
-	p.Frequency = binary.LittleEndian.Uint32(b[1:5]) * 100
+	p.Frequency = decodeFrequency(data[1:4])
 	return nil
 }
 
@@ -620,36 +617,18 @@ type NewChannelReqPayload struct {
 
 // MarshalBinary marshals the object in binary form.
 func (p NewChannelReqPayload) MarshalBinary() ([]byte, error) {
-	b := make([]byte, 5)
-	freq := p.Freq
-
-	// Support LoRaWAN 2.4GHz, in which case the stepping is 200Hz:
-	// See Frequency Encoding in MAC Commands
-	// https://lora-developers.semtech.com/documentation/tech-papers-and-guides/physical-layer-proposal-2.4ghz/
-	if freq >= 2400000000 {
-		freq = freq / 2
-	}
-
-	if freq/100 >= 16777216 { // 2^24
-		return b, errors.New("lorawan: max value of Freq is 2^24 - 1")
-	}
-	if p.Freq%100 != 0 {
-		return b, errors.New("lorawan: Freq must be a multiple of 100")
+	freq, err := encodeFrequency(p.Freq)
+	if err != nil {
+		return nil, err
 	}
 	if p.MaxDR > 15 {
-		return b, errors.New("lorawan: max value of MaxDR is 15")
+		return nil, errors.New("lorawan: max value of MaxDR is 15")
 	}
 	if p.MinDR > 15 {
-		return b, errors.New("lorawan: max value of MinDR is 15")
+		return nil, errors.New("lorawan: max value of MinDR is 15")
 	}
 
-	// we're borrowing the last byte b[4] because PutUint32 needs 4 bytes,
-	// the last byte b[4] will be set to 0 because max Freq = 2^24 - 1
-	binary.LittleEndian.PutUint32(b[1:5], freq/100)
-	b[0] = p.ChIndex
-	b[4] = p.MinDR ^ (p.MaxDR << 4)
-
-	return b, nil
+	return []byte{p.ChIndex, freq[0], freq[1], freq[2], p.MinDR | (p.MaxDR << 4)}, nil
 }
 
 // UnmarshalBinary decodes the object from binary form.
@@ -661,17 +640,7 @@ func (p *NewChannelReqPayload) UnmarshalBinary(data []byte) error {
 	p.MinDR = data[4] & ((1 << 3) ^ (1 << 2) ^ (1 << 1) ^ (1 << 0))
 	p.MaxDR = (data[4] & ((1 << 7) ^ (1 << 6) ^ (1 << 5) ^ (1 << 4))) >> 4
 
-	b := make([]byte, len(data))
-	copy(b, data)
-	b[4] = byte(0)
-
-	freq := binary.LittleEndian.Uint32(b[1:5])
-	if freq >= 12000000 {
-		// 2.4GHz frequency
-		p.Freq = freq * 200
-	} else {
-		p.Freq = freq * 100
-	}
+	p.Freq = decodeFrequency(data[1:4])
 
 	return nil
 }
@@ -722,7 +691,7 @@ func (p *RXTimingSetupReqPayload) UnmarshalBinary(data []byte) error {
 	if len(data) != 1 {
 		return errors.New("lorawan: 1 byte of data is expected")
 	}
-	p.Delay = data[0]
+	p.Delay = data[0] & 0x0f // the other bits are RFU
 	return nil
 }
 
@@ -761,12 +730,8 @@ func (p *TXParamSetupReqPayload) UnmarshalBinary(data []byte) error {
 		return errors.New("lorawan: 1 byte of data is expected")
 	}
 
-	if data[0]&(1<<4) > 0 {
-		p.UplinkDwellTime = DwellTime400ms
-	}
-	if data[0]&(1<<5) > 0 {
-		p.DownlinkDwelltime = DwellTime400ms
-	}
+	p.UplinkDwellTime = DwellTime(data[0] >> 4 & 1)
+	p.DownlinkDwelltime = DwellTime(data[0] >> 5 & 1)
 
 	p.MaxEIRP = data[0] & 15
 
@@ -781,19 +746,12 @@ type DLChannelReqPayload struct {
 
 // MarshalBinary encodes the object into bytes.
 func (p DLChannelReqPayload) MarshalBinary() ([]byte, error) {
-	b := make([]byte, 5)        // we need one byte more for PutUint32
-	if p.Freq/100 >= 16777216 { // 2^24
-		return b, errors.New("lorawan: max value of Freq is 2^24 - 1")
+	freq, err := encodeFrequency(p.Freq)
+	if err != nil {
+		return nil, err
 	}
 
-	if p.Freq%100 != 0 {
-		return b, errors.New("lorawan: Freq must be a multiple of 100")
-	}
-
-	b[0] = p.ChIndex
-	binary.LittleEndian.PutUint32(b[1:5], p.Freq/100)
-
-	return b[0:4], nil
+	return append([]byte{p.ChIndex}, freq[:]...), nil
 }
 
 // UnmarshalBinary decodes the object from bytes.
@@ -803,9 +761,7 @@ func (p *DLChannelReqPayload) UnmarshalBinary(data []byte) error {
 	}
 
 	p.ChIndex = data[0]
-	b := make([]byte, 4)
-	copy(b, data[1:])
-	p.Freq = binary.LittleEndian.Uint32(b) * 100
+	p.Freq = decodeFrequency(data[1:4])
 	return nil
 }
 
@@ -871,19 +827,12 @@ type BeaconFreqReqPayload struct {
 
 // MarshalBinary encodes the object into bytes.
 func (p BeaconFreqReqPayload) MarshalBinary() ([]byte, error) {
-	if p.Frequency/100 >= 16777216 { // 2^24
-		return nil, errors.New("lorawan: max value of Frequency is 2^24 - 1")
-	}
-	if p.Frequency%100 != 0 {
-		return nil, errors.New("lorawan: Frequency must be a multiple of 100")
+	freq, err := encodeFrequency(p.Frequency)
+	if err != nil {
+		return nil, err
 	}
 
-	// we need 4 bytes for PutUint32
-	b := make([]byte, 4)
-	binary.LittleEndian.PutUint32(b, p.Frequency/100)
-
-	// only return the first 3 bytes
-	return b[0:3], nil
+	return freq[:], nil
 }
 
 // UnmarshalBinary decodes the object from bytes.
@@ -892,10 +841,7 @@ func (p *BeaconFreqReqPayload) UnmarshalBinary(data []byte) error {
 		return errors.New("lorawan: 3 bytes of data are expected")
 	}
 
-	// we need 4 bytes for Uint32
-	b := make([]byte, 4)
-	copy(b, data)
-	p.Frequency = binary.LittleEndian.Uint32(b) * 100
+	p.Frequency = decodeFrequency(data)
 
 	return nil
 }
@@ -934,23 +880,15 @@ type PingSlotChannelReqPayload struct {
 
 // MarshalBinary encodes the object into bytes.
 func (p PingSlotChannelReqPayload) MarshalBinary() ([]byte, error) {
-	if p.Frequency/100 >= 16777216 { // 2^24
-		return nil, errors.New("lorawan: max value of Frequency is 2^24 - 1")
-	}
-	if p.Frequency%100 != 0 {
-		return nil, errors.New("lorawan: Frequency must be a multiple of 100")
+	freq, err := encodeFrequency(p.Frequency)
+	if err != nil {
+		return nil, err
 	}
 	if p.DR >= 16 { // 2^4
 		return nil, errors.New("lorawan: max value of DR is 15")
 	}
 
-	// allocate one extra byte for PutUint32
-	b := make([]byte, 4)
-
-	binary.LittleEndian.PutUint32(b, p.Frequency/100)
-	b[3] = byte(p.DR)
-
-	return b, nil
+	return append(freq[:], p.DR), nil
 }
 
 // UnmarshalBinary decodes the object from bytes.
@@ -959,11 +897,7 @@ func (p *PingSlotChannelReqPayload) UnmarshalBinary(data []byte) error {
 		return errors.New("lorawan: 4 bytes of data are expected")
 	}
 
-	b := make([]byte, 4)
-	copy(b, data)
-	b[3] = 0
-
-	p.Frequency = binary.LittleEndian.Uint32(b) * 100
+	p.Frequency = decodeFrequency(data[:3])
 	p.DR = data[3] & ((1 << 3) | (1 << 2) | (1 << 1) | (1 << 0))
 
 	return nil
@@ -1038,8 +972,8 @@ type Version struct {
 
 // MarshalBinary encodes the object into bytes.
 func (v Version) MarshalBinary() ([]byte, error) {
-	if v.Minor > 7 {
-		return nil, errors.New("lorawan: max value of Minor is 7")
+	if v.Minor > 15 {
+		return nil, errors.New("lorawan: max value of Minor is 15")
 	}
 	return []byte{v.Minor}, nil
 }
@@ -1049,7 +983,7 @@ func (v *Version) UnmarshalBinary(data []byte) error {
 	if len(data) != 1 {
 		return errors.New("lorawan: 1 byte of data is expected")
 	}
-	v.Minor = data[0]
+	v.Minor = data[0] & 0x0f // the other bits are RFU
 	return nil
 }
 
@@ -1306,7 +1240,7 @@ func (p *DeviceModeConfPayload) UnmarshalBinary(data []byte) error {
 }
 
 // decodeDataPayloadToMACCommands decodes a DataPayload into a slice of
-// MACCommands.
+// MACCommands. With an error it returns the commands before the broken one.
 func decodeDataPayloadToMACCommands(uplink bool, payloads []Payload) ([]Payload, error) {
 	if len(payloads) != 1 {
 		return nil, errors.New("lorawan: exactly one Payload expected")
@@ -1317,27 +1251,25 @@ func decodeDataPayloadToMACCommands(uplink bool, payloads []Payload) ([]Payload,
 		return nil, fmt.Errorf("lorawan: expected *DataPayload, got %T", payloads[0])
 	}
 
-	var plLen int
 	var out []Payload
 
 	for i := 0; i < len(dataPL.Bytes); i++ {
 		cid := CID(dataPL.Bytes[i])
-		_, size, err := GetMACPayloadAndSize(uplink, cid)
-		if err != nil && !slices.Contains(macNoPayload[uplink], cid) {
+		plLen, known := macCommandSize(uplink, cid)
+		if !known {
 			// The length of an unknown command is unknown too, so the bytes after it must not be
 			// read as commands. They stay with it as they came.
 			out = append(out, &MACCommand{CID: cid, Payload: &ProprietaryMACCommandPayload{Bytes: slices.Clone(dataPL.Bytes[i+1:])}})
 			break
 		}
-		plLen = size
 
 		if len(dataPL.Bytes[i:]) < plLen+1 {
-			return nil, errors.New("lorawan: not enough remaining bytes")
+			return out, errors.New("lorawan: not enough remaining bytes")
 		}
 
 		mc := &MACCommand{}
 		if err := mc.UnmarshalBinary(uplink, dataPL.Bytes[i:i+1+plLen]); err != nil {
-			log.Printf("warning: unmarshal mac-command error: %s", err)
+			return out, err
 		}
 
 		out = append(out, mc)

@@ -8,7 +8,7 @@ import (
 )
 
 func TestFirmwareManagement(t *testing.T) {
-	nextFirmwareVersion := uint32(262657)
+	NextFirmwareVersion := uint32(262657)
 
 	tests := []struct {
 		Name                   string
@@ -50,11 +50,6 @@ func TestFirmwareManagement(t *testing.T) {
 				Payload: &DevVersionReqPayload{},
 			},
 			Bytes: []byte{0x01},
-		},
-		{
-			Name:                   "DevVersionReq invalid bytes",
-			Bytes:                  []byte{0x01, 0x2},
-			ExpectedUnmarshalError: errors.New("lorawan/applayer/firmwaremanagement: 0 bytes are expected"),
 		},
 		{
 			Name:   "DevVersionAns",
@@ -155,7 +150,7 @@ func TestFirmwareManagement(t *testing.T) {
 					Status: DevUpgradeImageAnsPayloadStatus{
 						UpImageStatus: FirmwareValid,
 					},
-					nextFirmwareVersion: &nextFirmwareVersion,
+					NextFirmwareVersion: &NextFirmwareVersion,
 				},
 			},
 			Bytes: []byte{0x04, 0x03, 0x01, 0x02, 0x04, 0x00},
@@ -174,7 +169,7 @@ func TestFirmwareManagement(t *testing.T) {
 			Bytes: []byte{0x04, 0x01}},
 
 		{
-			Name:   "DevUpgradeImageAns InvalidFirmware with nextFirmwareVersion",
+			Name:   "DevUpgradeImageAns InvalidFirmware with NextFirmwareVersion",
 			Uplink: true,
 			Command: Command{
 				CID: DevUpgradeImageAns,
@@ -182,10 +177,10 @@ func TestFirmwareManagement(t *testing.T) {
 					Status: DevUpgradeImageAnsPayloadStatus{
 						UpImageStatus: FirmwareCorruptOrInvalidSignature,
 					},
-					nextFirmwareVersion: &nextFirmwareVersion,
+					NextFirmwareVersion: &NextFirmwareVersion,
 				},
 			},
-			ExpectedMarshalError: errors.New("lorawan/applayer/firmwaremanagement: nextFirmwareVersion must be nil when UpImageStatus != 3 due no valid firmware present"),
+			ExpectedMarshalError: errors.New("lorawan/applayer/firmwaremanagement: NextFirmwareVersion must be nil when UpImageStatus != 3 due no valid firmware present"),
 		},
 		{
 			Name:                   "DevVersionAns invalid bytes - Valid Firware in UplinkStatus",
@@ -260,4 +255,35 @@ func TestFirmwareManagement(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Several commands may share one frame, also after one without a payload.
+func TestCommandsInOneFrame(t *testing.T) {
+	want := Commands{
+		{CID: DevVersionReq, Payload: &DevVersionReqPayload{}},
+		{CID: DevUpgradeImageReq, Payload: &DevUpgradeImageReqPayload{}},
+		{CID: DevDeleteImageReq, Payload: &DevDeleteImageReqPayload{FirmwareToDeleteVersion: 7}},
+		{CID: DevVersionReq, Payload: &DevVersionReqPayload{}},
+	}
+	raw, err := want.MarshalBinary()
+	require.NoError(t, err)
+	var got Commands
+	require.NoError(t, got.UnmarshalBinary(false, raw))
+	require.Equal(t, want, got)
+}
+
+func TestDevDeleteImageAnsBits(t *testing.T) {
+	for raw, status := range map[byte]DevDeleteImageAnsPayloadStatus{
+		1: {ErrorNoValidImage: 1},
+		2: {ErrorInvalidVersion: 1},
+	} {
+		b, err := DevDeleteImageAnsPayload{Status: status}.MarshalBinary()
+		require.NoError(t, err)
+		require.Equal(t, []byte{raw}, b)
+	}
+}
+
+func TestValidImageNeedsAVersion(t *testing.T) {
+	_, err := DevUpgradeImageAnsPayload{Status: DevUpgradeImageAnsPayloadStatus{UpImageStatus: FirmwareValid}}.MarshalBinary()
+	require.Error(t, err)
 }

@@ -398,7 +398,7 @@ func (p *PHYPayload) EncryptFOpts(nwkSEncKey AES128Key) error {
 // structures.
 func (p *PHYPayload) DecryptFOpts(nwkSEncKey AES128Key) error {
 	if err := p.EncryptFOpts(nwkSEncKey); err != nil {
-		return nil
+		return err
 	}
 
 	return p.DecodeFOptsToMACCommands()
@@ -854,13 +854,13 @@ func (p *PHYPayload) calculateDownlinkDataMIC(macVersion MACVersion, confFCnt ui
 }
 
 // EncryptFRMPayload encrypts the FRMPayload (slice of bytes).
-// Note that EncryptFRMPayload is used for both encryption and decryption.
+// Note that EncryptFRMPayload is used for both encryption and decryption. It
+// returns a new slice and leaves data as it is.
 func EncryptFRMPayload(key AES128Key, uplink bool, devAddr DevAddr, fCnt uint32, data []byte) ([]byte, error) {
 	pLen := len(data)
-	if pLen%16 != 0 {
-		// append with empty bytes so that len(data) is a multiple of 16
-		data = append(data, make([]byte, 16-(pLen%16))...)
-	}
+	// Work on a copy padded to whole blocks: the caller's slice may be part of a larger buffer.
+	data = append(make([]byte, 0, pLen+15), data...)
+	data = data[:(pLen+15)/16*16]
 
 	block, err := aes.NewCipher(key[:])
 	if err != nil {
@@ -908,6 +908,8 @@ func EncryptFRMPayload(key AES128Key, uplink bool, devAddr DevAddr, fCnt uint32,
 // For downlink if FPort > 0:
 //
 //	Set the aFCntDown to true and use the AFCntDown
+//
+// It returns a new slice and leaves data as it is.
 func EncryptFOpts(nwkSEncKey AES128Key, aFCntDown, uplink bool, devAddr DevAddr, fCnt uint32, data []byte) ([]byte, error) {
 	if len(data) > 15 {
 		return nil, errors.New("lorawan: max size of FOpts is 15 bytes")
@@ -946,9 +948,10 @@ func EncryptFOpts(nwkSEncKey AES128Key, aFCntDown, uplink bool, devAddr DevAddr,
 	s := make([]byte, 16)
 	block.Encrypt(s, a)
 
+	out := make([]byte, len(data))
 	for i := range data {
-		data[i] ^= s[i]
+		out[i] = data[i] ^ s[i]
 	}
 
-	return data, nil
+	return out, nil
 }

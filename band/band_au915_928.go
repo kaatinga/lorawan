@@ -112,7 +112,7 @@ func (b *au915Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 	for _, c := range deviceEnabledChannels {
 		// make sure that we don't exceed the chMask length. in case we exceed
 		// we ignore the channel as it might have been removed from the network
-		if c < len(chMask) {
+		if c >= 0 && c < len(chMask) {
 			chMask[c] = true
 		}
 	}
@@ -132,15 +132,15 @@ func (b *au915Band) GetEnabledUplinkChannelIndicesForLinkADRReqPayloads(deviceEn
 			}
 		} else {
 			for i, enabled := range pl.ChMask {
-				if int(pl.Redundancy.ChMaskCntl*16)+i >= len(chMask) && !enabled {
+				if int(pl.Redundancy.ChMaskCntl)*16+i >= len(chMask) && !enabled {
 					continue
 				}
 
-				if int(pl.Redundancy.ChMaskCntl*16)+i >= len(chMask) {
+				if int(pl.Redundancy.ChMaskCntl)*16+i >= len(chMask) {
 					return nil, ErrChannelDoesNotExist
 				}
 
-				chMask[int(pl.Redundancy.ChMaskCntl*16)+i] = enabled
+				chMask[int(pl.Redundancy.ChMaskCntl)*16+i] = enabled
 			}
 		}
 	}
@@ -222,6 +222,54 @@ func newAU915Band(repeaterCompatible bool, dt lorawan.DwellTime) (Band, error) {
 			// repeater compatibility + dwell time
 			b.maxPayloadSizePerDR = map[string]map[string]map[int]MaxPayloadSize{
 				// LoRaWAN < 1.0.3 + < LoRaWAN 1.1.0B does not have dwell-time
+				LoRaWAN_1_0_1: {
+					latest: { // LoRaWAN 1.0.1
+						0: {M: 19, N: 11},
+						1: {M: 61, N: 53},
+						2: {M: 134, N: 126},
+						3: {M: 250, N: 242},
+						4: {M: 250, N: 242},
+						// 5-7
+						8:  {M: 41, N: 33},
+						9:  {M: 117, N: 109},
+						10: {M: 230, N: 222},
+						11: {M: 230, N: 222},
+						12: {M: 230, N: 222},
+						13: {M: 230, N: 222},
+					},
+				},
+				LoRaWAN_1_0_2: {
+					RegParamRevA: { // LoRaWAN 1.0.2A
+						0: {M: 19, N: 11},
+						1: {M: 61, N: 53},
+						2: {M: 134, N: 126},
+						3: {M: 250, N: 242},
+						4: {M: 250, N: 242},
+						// 5-7
+						8:  {M: 41, N: 33},
+						9:  {M: 117, N: 109},
+						10: {M: 230, N: 222},
+						11: {M: 230, N: 222},
+						12: {M: 230, N: 222},
+						13: {M: 230, N: 222},
+					},
+					latest: { // LoRaWAN 1.0.2B
+						0: {M: 59, N: 51},
+						1: {M: 59, N: 51},
+						2: {M: 59, N: 51},
+						3: {M: 123, N: 115},
+						4: {M: 230, N: 222},
+						5: {M: 230, N: 222},
+						6: {M: 230, N: 222},
+						// 7
+						8:  {M: 41, N: 33},
+						9:  {M: 117, N: 109},
+						10: {M: 230, N: 222},
+						11: {M: 230, N: 222},
+						12: {M: 230, N: 222},
+						13: {M: 230, N: 222},
+					},
+				},
 				LoRaWAN_1_0_3: {
 					latest: { // A
 						0: {M: 0, N: 0},

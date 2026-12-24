@@ -204,9 +204,6 @@ func (p DevVersionReqPayload) MarshalBinary() ([]byte, error) {
 
 // UnmarshalBinary decodes the payload from a slice of bytes.
 func (p *DevVersionReqPayload) UnmarshalBinary(data []byte) error {
-	if len(data) != p.Size() {
-		return fmt.Errorf("lorawan/applayer/firmwaremanagement: %d bytes are expected", p.Size())
-	}
 	return nil
 }
 
@@ -377,16 +374,14 @@ func (p DevUpgradeImageReqPayload) MarshalBinary() ([]byte, error) {
 
 // UnmarshalBinary decodes the payload from a slice of bytes.
 func (p *DevUpgradeImageReqPayload) UnmarshalBinary(data []byte) error {
-	if len(data) != p.Size() {
-		return fmt.Errorf("lorawan/applayer/firmwaremanagement: %d bytes are expected", p.Size())
-	}
 	return nil
 }
 
 // DevUpgradeImageAnsPayload implements the DevUpgradeImageAns payload.
 type DevUpgradeImageAnsPayload struct {
-	Status              DevUpgradeImageAnsPayloadStatus
-	nextFirmwareVersion *uint32
+	Status DevUpgradeImageAnsPayloadStatus
+	// NextFirmwareVersion is present only with UpImageStatus FirmwareValid.
+	NextFirmwareVersion *uint32
 }
 
 // DevUpgradeImageAnsPayloadStatus implements the DevUpgradeImageAnsPayload payload Status field.
@@ -420,15 +415,18 @@ func (p DevUpgradeImageAnsPayloadStatus) IsFirmwareImageValid() bool {
 
 // MarshalBinary encodes the payload to a slice of bytes.
 func (p DevUpgradeImageAnsPayload) MarshalBinary() ([]byte, error) {
-	if !p.Status.IsFirmwareImageValid() && p.nextFirmwareVersion != nil {
-		return nil, errors.New("lorawan/applayer/firmwaremanagement: nextFirmwareVersion must be nil when UpImageStatus != 3 due no valid firmware present")
+	if !p.Status.IsFirmwareImageValid() && p.NextFirmwareVersion != nil {
+		return nil, errors.New("lorawan/applayer/firmwaremanagement: NextFirmwareVersion must be nil when UpImageStatus != 3 due no valid firmware present")
+	}
+	if p.Status.IsFirmwareImageValid() && p.NextFirmwareVersion == nil {
+		return nil, errors.New("lorawan/applayer/firmwaremanagement: NextFirmwareVersion must be set when UpImageStatus is FirmwareValid")
 	}
 
 	b := make([]byte, p.Size())
 	b[0] = uint8(p.Status.UpImageStatus) & 0x3
 
 	if p.Status.IsFirmwareImageValid() {
-		binary.LittleEndian.PutUint32(b[1:5], *p.nextFirmwareVersion)
+		binary.LittleEndian.PutUint32(b[1:5], *p.NextFirmwareVersion)
 	}
 
 	return b, nil
@@ -446,8 +444,9 @@ func (p *DevUpgradeImageAnsPayload) UnmarshalBinary(data []byte) error {
 		if len(data) < p.Size() {
 			return fmt.Errorf("lorawan/applayer/firmwaremanagement: %d bytes are expected", p.Size())
 		}
-		nextFirmareVersion := binary.LittleEndian.Uint32(data[1:5])
-		p.nextFirmwareVersion = &nextFirmareVersion
+		p.NextFirmwareVersion = new(binary.LittleEndian.Uint32(data[1:5]))
+	} else {
+		p.NextFirmwareVersion = nil
 	}
 
 	return nil
@@ -472,7 +471,7 @@ func (p DevDeleteImageReqPayload) MarshalBinary() ([]byte, error) {
 
 // UnmarshalBinary decodes the payload from a slice of bytes.
 func (p *DevDeleteImageReqPayload) UnmarshalBinary(data []byte) error {
-	if len(data) != p.Size() {
+	if len(data) < p.Size() {
 		return fmt.Errorf("lorawan/applayer/firmwaremanagement: %d bytes are expected", p.Size())
 	}
 
@@ -501,7 +500,7 @@ func (p DevDeleteImageAnsPayload) Size() int {
 func (p DevDeleteImageAnsPayload) MarshalBinary() ([]byte, error) {
 	b := make([]byte, p.Size())
 	b[0] = p.Status.ErrorNoValidImage & 0x1
-	b[0] = b[0] | (p.Status.ErrorNoValidImage&0x1)<<1
+	b[0] |= (p.Status.ErrorInvalidVersion & 0x1) << 1
 
 	return b, nil
 }
